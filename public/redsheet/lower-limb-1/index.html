@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>下肢の骨(1) 赤シート</title>
-<meta name="claude:search" content="骨学実習「下肢の骨(1)」の図譜を赤シートで覚える学習アプリ。寛骨・骨盤・大腿骨・膝蓋骨・脛骨・腓骨・足の骨の図のラベルと本文の重要語を赤いマスクで隠し、タップしてめくって確認する。一問一答モードで覚えた／まだを記録し、苦手だけを復習できる。暗記カード、赤シート、フラッシュカードのような使い方。">
+<meta name="claude:search" content="骨学実習「下肢の骨(1)」の図譜を赤シートで覚える学習アプリ。寛骨・骨盤・大腿骨・膝蓋骨・脛骨・腓骨・足の骨の図のラベルと本文の重要語を赤いマスクで隠し、タップしてめくって確認する。図はピンチや＋／－で拡大、全画面表示もできる。一問一答モードで覚えた／まだを記録し、苦手だけを復習できる。暗記カード、赤シート、フラッシュカードのような使い方。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -39,9 +39,17 @@ main{max-width:1240px;margin:auto;padding:16px max(16px,4vw) 48px}
 .btn:disabled{opacity:.4;cursor:default}
 .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
-.fw{overflow:auto;border-radius:12px}
-.fw.zoom .fig{width:220%}
-@media(min-width:901px){.fw.zoom .fig{width:160%}}
+.fbox{position:relative}
+.fw{overflow:auto;border-radius:12px;touch-action:pan-x pan-y;max-height:80vh;overscroll-behavior:contain}
+.ztool{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:4px;background:rgba(20,20,24,.78);border-radius:10px;padding:4px}
+.ztool button{border:0;background:transparent;color:#fff;min-width:40px;min-height:40px;border-radius:8px;font-weight:700;font-size:18px}
+.ztool button:hover{background:rgba(255,255,255,.15)}
+.ztool .zl{font-size:13px;min-width:52px}
+.ztool .fs{font-size:14px;padding:0 10px}
+.fbox.full{position:fixed;inset:0;z-index:50;background:#111;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.fbox.full .fw{height:100%;max-height:none;border-radius:0;display:grid;align-content:safe center}
+.fbox.full .fig{border:0;border-radius:0}
+.fbox.full .ztool{top:max(8px,env(safe-area-inset-top,0px))}
 .fig{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:pan-y}
 .fig img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
 .m{position:absolute;border:0;padding:0;background:var(--red);border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.15)}
@@ -154,8 +162,20 @@ let edits=load('edits',{});      // {slide:{add:[[x,y,w,h]],del:[i]}}
 let marks=load('marks',{});      // {id:'ok'|'ng'}
 let done=load('done',{});        // {slide:true}
 let open={};                     // revealed in this session: key->true
-let editMode=false;
-const persist=()=>save('ui',{view:st.view,slide:st.slide,hideFig:st.hideFig,hideTxt:st.hideTxt,figQ:st.figQ,only:st.only,zoom:st.zoom});
+let editMode=false,full=false;
+if(!(st.z>=1&&st.z<=5))st.z=1;
+// zoom the figure to z, keeping the point at (cx,cy) (viewport coords inside #fw) in place
+function setZ(z,cx,cy){
+  const fw=document.getElementById('fw'),fig=document.getElementById('fig');if(!fw||!fig)return;
+  z=Math.min(5,Math.max(1,Math.round(z*100)/100));
+  const r=fw.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2;}
+  const px=(fw.scrollLeft+cx)/fig.offsetWidth,py=(fw.scrollTop+cy)/fig.offsetHeight;
+  st.z=z;fig.style.width=z*100+'%';
+  fw.scrollLeft=px*fig.offsetWidth-cx;fw.scrollTop=py*fig.offsetHeight-cy;
+  const zl=document.querySelector('.ztool .zl');if(zl)zl.textContent=Math.round(z*100)+'%';
+  persist();
+}
+const persist=()=>save('ui',{view:st.view,slide:st.slide,hideFig:st.hideFig,hideTxt:st.hideTxt,figQ:st.figQ,only:st.only,z:st.z});
 
 const masksOf=n=>{const base=(MASKS[pad(n)]?.masks||[]).map((m,i)=>({x:m.x,y:m.y,w:m.w,h:m.h,id:`f${n}-${i}`,user:false}));const e=edits[n]||{};const del=new Set(e.del||[]);return base.filter(m=>!del.has(m.id)).concat((e.add||[]).map((a,i)=>({x:a[0],y:a[1],w:a[2],h:a[3],id:`u${n}-${a[4]||i}`,user:true})));};
 const ar=n=>MASKS[pad(n)]?.ar||1.6;
@@ -169,11 +189,11 @@ function kw(ln,hide,prefix,onlyIdx){let i=0;return esc(ln).replace(/\{([^}]+)\}/
 function bullets(b,n,hide){let li=0;const one=ln=>`<li>${kw(ln,hide,`k${n}-${li++}`)}`;return '<ul>'+b.map(x=>Array.isArray(x)?'<ul>'+x.map(one).join('')+'</ul>':one(x)).join('')+'</ul>';}
 function figHTML(n,opts={}){
   const ms=masksOf(n);
-  return `<div class="fw${st.zoom?' zoom':''}"><div class="fig${editMode?' edit':''}" id="fig" style="aspect-ratio:${ar(n)}"><img src="img/s${pad(n)}.jpg" alt="スライド${n}の図" draggable="false">${ms.map(m=>{
+  return `<div class="fbox${full?' full':''}" id="fbox"><div class="ztool"><button data-z="-1" aria-label="縮小">－</button><button class="zl" data-z="0" aria-label="等倍に戻す">${Math.round(st.z*100)}%</button><button data-z="1" aria-label="拡大">＋</button><button class="fs" id="full">${full?'閉じる':'全画面'}</button></div><div class="fw" id="fw"><div class="fig${editMode?' edit':''}" id="fig" style="aspect-ratio:${ar(n)};width:${st.z*100}%"><img src="img/s${pad(n)}.jpg" alt="スライド${n}の図" draggable="false">${ms.map(m=>{
     let cls='m'+(m.user?' user':'');
     if(opts.target){cls+=m.id===opts.target?(open['q-'+m.id]?' open':' target'):' dim';}
     else if(!editMode&&(!st.hideFig||open[m.id]))cls+=' open';
-    return `<button class="${cls}" data-m="${m.id}" style="left:${m.x*100}%;top:${m.y*100}%;width:${m.w*100}%;height:${m.h*100}%" aria-label="ラベル"></button>`;}).join('')}</div></div>`;
+    return `<button class="${cls}" data-m="${m.id}" style="left:${m.x*100}%;top:${m.y*100}%;width:${m.w*100}%;height:${m.h*100}%" aria-label="ラベル"></button>`;}).join('')}</div></div></div>`;
 }
 function sheet(){
   const k=S.findIndex(s=>s[0]===st.slide), [n,t,b]=S[k];
@@ -183,8 +203,7 @@ function sheet(){
    <button class="btn${st.hideTxt?' on':''}" id="tTxt">本文：${st.hideTxt?'隠す':'見せる'}</button>
    <button class="btn" id="reset">めくり直す</button></div>
   <div class="layout"><div>${figHTML(n)}
-   <p class="hint">${editMode?'編集中：図の上をドラッグでマスク追加、マスクをタップで削除。':'赤いマスクをタップでめくる。もう一度タップで隠す。'}
-   <button class="btn${st.zoom?' on':''}" id="zoom" style="min-height:36px;padding:4px 10px;font-size:13px;margin-left:6px">${st.zoom?'縮小':'図を拡大'}</button>
+   <p class="hint">${editMode?'編集中：図の上をドラッグでマスク追加、マスクをタップで削除。':'赤いマスクをタップでめくる。図は＋／－、2本指のピンチ、Ctrl＋ホイールで拡大できます。'}
    <button class="btn" id="edit" style="min-height:36px;padding:4px 10px;font-size:13px;margin-left:6px">${editMode?'編集を終える':'マスク編集'}</button>
    ${edits[n]?'<button class="btn" id="undoEdit" style="min-height:36px;padding:4px 10px;font-size:13px">この図の編集を元に戻す</button>':''}</p></div>
    <div class="text">${bullets(b,n,st.hideTxt)}</div></div>
@@ -212,7 +231,7 @@ function card(){
   const q=deck[pos];
   h+=`<div class="prog"><i style="width:${pos/deck.length*100}%"></i></div><div class="card"><div class="where">${pos+1} / ${deck.length}　・　スライド${q.n}　${esc(q.t)}</div>`;
   if(q.type==='k') h+=`<div class="q">${kw(q.ln,false,'q'+q.id,shown?-1:q.i)}</div>`;
-  else{ if(shown) open['q-'+q.id]=true; h+=`<div class="q" style="margin-bottom:10px">点滅している赤いマスクの名前は？ <button class="btn${st.zoom?' on':''}" id="zoom" style="min-height:36px;padding:2px 10px;font-size:13px">${st.zoom?'縮小':'図を拡大'}</button></div>${figHTML(q.n,{target:q.id})}`; }
+  else{ if(shown) open['q-'+q.id]=true; h+=`<div class="q" style="margin-bottom:10px">点滅している赤いマスクの名前は？</div>${figHTML(q.n,{target:q.id})}`; }
   h+= shown?`<div class="ans"><button class="btn ngb" id="ng">× まだ（2）</button><button class="btn okb" id="ok">○ 覚えた（1）</button></div>`
            :`<div class="ans"><button class="btn pri" id="show">答えを見る（スペース）</button></div>`;
   h+=`</div><p class="kbd">キーボード：スペース＝答え、1＝覚えた、2＝まだ。${q.type==='f'?'図の問題は自分で答えを言ってからめくってください。':''}</p></div>`;
@@ -231,7 +250,8 @@ function render(){
   for(const b of document.querySelectorAll('nav.tabs button')) b.setAttribute('aria-selected',b.dataset.v===v);
   const main=document.getElementById('main');
   main.innerHTML=v==='sheet'?sheet():v==='card'?card():weak();
-  if(v==='card'){const tg=document.querySelector('.fw.zoom .m.target');tg&&tg.scrollIntoView({block:'nearest',inline:'center'});}
+  if(v==='card'&&st.z>1){const tg=document.querySelector('.m.target');tg&&tg.scrollIntoView({block:'center',inline:'center'});}
+  document.body.style.overflow=full?'hidden':'';
   if(v==='sheet'){const on=document.querySelector('#chips .on');on&&on.scrollIntoView({block:'nearest',inline:'center'});}
   stat();persist();
 }
@@ -239,7 +259,7 @@ function go(n){st.slide=n;open={};editMode=false;render();window.scrollTo({top:0
 const step=d=>{const k=S.findIndex(s=>s[0]===st.slide)+d;if(S[k])go(S[k][0]);};
 function grade(r){const q=deck[pos];marks[q.id]=r;save('marks',marks);pos++;shown=false;open={};render();}
 
-document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;if(st.view==='card')buildDeck();open={};editMode=false;render();});
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;if(st.view==='card')buildDeck();open={};editMode=false;full=false;render();});
 const main=document.getElementById('main');
 main.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-k]');if(!t)return;
@@ -250,13 +270,14 @@ main.addEventListener('click',e=>{
       if(id[0]==='u'){const tag=id.split('-')[1];e2.add=e2.add.filter((a,i)=>String(a[4]||i)!==tag);}else e2.del.push(id);
       save('edits',edits);render();return;}
     open[t.dataset.m]=!open[t.dataset.m];t.classList.toggle('open',!!open[t.dataset.m]||!st.hideFig);return;}
+  if(t.dataset.z!==undefined){const d=+t.dataset.z;setZ(d===0?1:d>0?st.z*1.5:st.z/1.5);return;}
   const id=t.id;
   if(t.dataset.s)return go(+t.dataset.s);
   if(t.dataset.go){st.view='sheet';return go(+t.dataset.go);}
   if(t.dataset.only){st.only=t.dataset.only;buildDeck();return render();}
   ({tFig(){st.hideFig=!st.hideFig;open={};render();},tTxt(){st.hideTxt=!st.hideTxt;open={};render();},reset(){open={};st.hideFig=st.hideTxt=true;render();},
     prev(){step(-1)},next(){step(1)},done(){done[st.slide]=!done[st.slide];save('done',done);render();},
-    edit(){editMode=!editMode;render();},zoom(){st.zoom=!st.zoom;render();const t=document.querySelector('.m.target');t&&t.scrollIntoView({block:'nearest',inline:'center'});},undoEdit(){delete edits[st.slide];save('edits',edits);render();},
+    edit(){editMode=!editMode;render();},full(){full=!full;render();},undoEdit(){delete edits[st.slide];save('edits',edits);render();},
     figQ(){st.figQ=!st.figQ;buildDeck();render();},shuffle(){buildDeck();render();},shuffle2(){buildDeck();render();},
     show(){shown=true;render();},ok(){grade('ok')},ng(){grade('ng')},
     drill(){st.view='card';st.only='ng';buildDeck();render();},clearNg(){for(const k in marks)if(marks[k]==='ng')delete marks[k];save('marks',marks);render();}
@@ -275,8 +296,19 @@ main.addEventListener('pointermove',e=>{if(!drag)return;const{r,x,y,el}=drag;con
 const endDrag=()=>{if(!drag)return;const b=drag.box;drag.el.remove();drag=null;
   if(b&&b[2]>0.008&&b[3]>0.008){const n=st.slide,e2=edits[n]||(edits[n]={add:[],del:[]});e2.add.push([...b.map(v=>+v.toFixed(4)),Date.now().toString(36)]);save('edits',edits);render();}};
 main.addEventListener('pointerup',endDrag);main.addEventListener('pointercancel',endDrag);
+let pinch=null;
+const tdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+main.addEventListener('touchstart',e=>{const fw=e.target.closest('#fw');if(!fw||e.touches.length!==2)return;
+  const r=fw.getBoundingClientRect();pinch={d:tdist(e.touches),z:st.z,cx:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,cy:(e.touches[0].clientY+e.touches[1].clientY)/2-r.top};e.preventDefault();},{passive:false});
+main.addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();setZ(pinch.z*tdist(e.touches)/pinch.d,pinch.cx,pinch.cy);},{passive:false});
+main.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null;});
+main.addEventListener('wheel',e=>{const fw=e.target.closest('#fw');if(!fw||!(e.ctrlKey||e.metaKey))return;e.preventDefault();
+  const r=fw.getBoundingClientRect();setZ(st.z*Math.exp(-e.deltaY*0.01),e.clientX-r.left,e.clientY-r.top);},{passive:false});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&full){full=false;render();return;}
   if(e.target.closest('input,textarea'))return;
+  if((e.key==='+'||e.key===';')&&document.getElementById('fw')){setZ(st.z*1.5);return;}
+  if(e.key==='-'&&document.getElementById('fw')){setZ(st.z/1.5);return;}
   if(st.view==='sheet'){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);}
   if(st.view==='card'&&deck[pos]){if(e.key===' '&&!shown){e.preventDefault();shown=true;render();}else if(shown&&e.key==='1')grade('ok');else if(shown&&e.key==='2')grade('ng');}
 });
