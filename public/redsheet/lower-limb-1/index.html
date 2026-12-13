@@ -109,7 +109,6 @@ ruby{ruby-position:over}
 rt{font-size:.52em;font-weight:400;letter-spacing:0;color:var(--mute)}
 .k rt{color:inherit;opacity:.85}
 .k.hid rt{color:transparent;opacity:1}
-.text .k.hid rt{color:#c0182a;background:var(--soft);border-radius:2px;padding:0 1px}
 .text li,.guide li,.card .q{line-height:2.15}
 .furi{margin-top:6px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:8px;padding:4px 10px;min-height:36px;font-weight:700;font-size:14px}
 .furi[aria-pressed=true]{background:#fff;color:var(--red)}
@@ -249,7 +248,7 @@ function figHTML(n,opts={}){
     if(opts.target){cls+=m.id===opts.target?(open['q-'+m.id]?' open':' target'):' dim';}
     else if(!editMode&&(!st.hideFig||open[m.id]))cls+=' open';
     m.hidden=!/ open| dim/.test(cls)&&!editMode;
-    return `<button class="${cls}" data-m="${m.id}" style="left:${m.x*100}%;top:${m.y*100}%;width:${m.w*100}%;height:${m.h*100}%" aria-label="ラベル"></button>`;}).join('')}${st.furi?readings(n,ms,!opts.target):''}</div></div></div>`;
+    return `<button class="${cls}" data-m="${m.id}" style="left:${m.x*100}%;top:${m.y*100}%;width:${m.w*100}%;height:${m.h*100}%" aria-label="ラベル"></button>`;}).join('')}${st.furi?readings(n,ms,false):''}</div></div></div>`;
 }
 function readings(n,ms,all){
   const hid=new Set(all?[]:ms.filter(m=>m.hidden).map(m=>m.id));
