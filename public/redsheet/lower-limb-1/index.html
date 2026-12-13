@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>下肢の骨(1) 赤シート</title>
-<meta name="claude:search" content="骨学実習「下肢の骨(1)」の図譜を赤シートで覚える学習アプリ。寛骨・骨盤・大腿骨・膝蓋骨・脛骨・腓骨・足の骨の図のラベルと本文のうち、実習の手引きで太字の試験語句だけを赤いマスクで隠し、タップしてめくって確認する。図はピンチや＋／－で拡大、全画面表示もできる。実習の手引きの本文も太字の語句だけ隠して読める。一問一答モードで覚えた／まだを記録し、苦手だけを復習できる。暗記カード、赤シート、フラッシュカードのような使い方。">
+<meta name="claude:search" content="骨学実習「下肢の骨(1)」の図譜を赤シートで覚える学習アプリ。寛骨・骨盤・大腿骨・膝蓋骨・脛骨・腓骨・足の骨の図のラベルと本文のうち、実習の手引きで太字の試験語句だけを赤いマスクで隠し、タップしてめくって確認する。図はピンチや＋／－で拡大、全画面表示もできる。実習の手引きの本文も太字の語句だけ隠して読める。語句にはふりがなを付けられる。一問一答モードで覚えた／まだを記録し、苦手だけを復習できる。暗記カード、赤シート、フラッシュカードのような使い方。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -103,6 +103,13 @@ select.btn{appearance:auto;font-size:16px}
 .guide li.sub{list-style:none;margin-left:.4em}
 .gnote{margin:8px 0 12px;color:var(--mute);font-size:15px}
 .gnote .k{font-size:16px}
+ruby{ruby-position:over}
+rt{font-size:.52em;font-weight:400;letter-spacing:0;color:var(--mute)}
+.k rt{color:inherit;opacity:.85}
+.k.hid rt{color:transparent;opacity:1}
+.text li,.guide li,.card .q{line-height:2.15}
+.furi{margin-top:6px;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:8px;padding:4px 10px;min-height:36px;font-weight:700;font-size:14px}
+.furi[aria-pressed=true]{background:#fff;color:var(--red)}
 footer{max-width:1240px;margin:auto;padding:0 max(16px,4vw) 32px;font-size:13px;color:var(--mute)}
 </style>
 </head>
@@ -110,7 +117,7 @@ footer{max-width:1240px;margin:auto;padding:0 max(16px,4vw) 32px;font-size:13px;
 <header>
   <div class="top">
     <h1><small>骨学実習 第3回 図譜</small>下肢の骨(1) 赤シート</h1>
-    <div class="stat" id="stat"></div>
+    <div class="stat"><div id="stat"></div><button class="furi" id="furi" aria-pressed="true">ふりがな</button></div>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-sheet" data-v="sheet">スライドで覚える</button>
@@ -171,7 +178,7 @@ const G=[{"h":"寛骨 Coxal bone","items":[{"t":"({仙骨 sacrum} も用意し�
 G.forEach((sec,si)=>sec.items.forEach((it,ii)=>{let i=0;it.t.replace(/\{([^}]+)\}/g,(_,w)=>{Q.push({id:`g${si}-${ii}-${i}`,ln:it.t,i,w,g:1,src:`手引き・${sec.h.split(' ')[0]}`,where:`実習の手引き　${sec.h}`});i++;})}));
 const GN=Q.filter(q=>q.g).length;
 
-let st=Object.assign({view:'sheet',slide:2,hideFig:true,hideTxt:true,figQ:true,only:'all',range:'all',hideG:true,figExam:true},load('ui',{}));
+let st=Object.assign({view:'sheet',slide:2,hideFig:true,hideTxt:true,figQ:true,only:'all',range:'all',hideG:true,figExam:true,furi:true},load('ui',{}));
 let edits=load('edits',{});      // {slide:{add:[[x,y,w,h]],del:[i]}}
 let marks=load('marks',{});      // {id:'ok'|'ng'}
 let done=load('done',{});        // {slide:true}
@@ -189,7 +196,7 @@ function setZ(z,cx,cy){
   const zl=document.querySelector('.ztool .zl');if(zl)zl.textContent=Math.round(z*100)+'%';
   persist();
 }
-const persist=()=>save('ui',{view:st.view,slide:st.slide,hideFig:st.hideFig,hideTxt:st.hideTxt,figQ:st.figQ,only:st.only,z:st.z,range:st.range,hideG:st.hideG,figExam:st.figExam});
+const persist=()=>save('ui',{view:st.view,slide:st.slide,hideFig:st.hideFig,hideTxt:st.hideTxt,figQ:st.figQ,only:st.only,z:st.z,range:st.range,hideG:st.hideG,figExam:st.figExam,furi:st.furi});
 
 const masksOf=n=>{const base=(MASKS[pad(n)]?.masks||[]).map((m,i)=>({x:m.x,y:m.y,w:m.w,h:m.h,e:!!m.e,id:`f${n}-${i}`,user:false}));const e=edits[n]||{};const del=new Set(e.del||[]);return base.filter(m=>!del.has(m.id)).concat((e.add||[]).map((a,i)=>({x:a[0],y:a[1],w:a[2],h:a[3],id:`u${n}-${a[4]||i}`,user:true})));};
 const ar=n=>MASKS[pad(n)]?.ar||1.6;
@@ -199,7 +206,10 @@ function stat(){
   const d=S.filter(s=>done[s[0]]).length;
   document.getElementById('stat').innerHTML=`<div><b>${d}</b>/${S.length} 枚 確認済み</div><div>一問一答 覚えた <b>${ok}</b>/${Q.length}・苦手 ${ng}</div>`;
 }
-function kw(ln,hide,prefix,onlyIdx){let i=0;return esc(ln).replace(/\{([^}]+)\}/g,(_,w)=>{const id=`${prefix}-${i}`;const hid=onlyIdx===undefined?(hide&&!open[id]):(i===onlyIdx&&!open[id]);i++;return `<span class="k${hid?' hid':''}" data-k="${id}" role="button" tabindex="0" aria-label="${hid?'隠れた語句：タップで表示':w}">${w}</span>`;});}
+const FURI={"寛骨臼切痕":"かんこつきゅうせっこん","寛骨臼窩":"かんこつきゅうか","寛骨臼":"かんこつきゅう","寛骨":"かんこつ","腸骨翼":"ちょうこつよく","腸骨稜":"ちょうこつりょう","腸骨窩":"ちょうこつか","腸骨粗面":"ちょうこつそめん","腸骨体":"ちょうこつたい","腸骨筋":"ちょうこつきん","腸骨":"ちょうこつ","上前腸骨棘":"じょうぜんちょうこつきょく","上後腸骨棘":"じょうこうちょうこつきょく","下前腸骨棘":"かぜんちょうこつきょく","下後腸骨棘":"かこうちょうこつきょく","坐骨棘":"ざこつきょく","坐骨結節":"ざこつけっせつ","坐骨体":"ざこつたい","坐骨枝":"ざこつし","坐骨神経":"ざこつしんけい","大坐骨切痕":"だいざこつせっこん","小坐骨切痕":"しょうざこつせっこん","坐骨":"ざこつ","恥骨上枝":"ちこつじょうし","恥骨下枝":"ちこつかし","恥骨体":"ちこつたい","恥骨櫛":"ちこつしつ","恥骨結合面":"ちこつけつごうめん","恥骨結合":"ちこつけつごう","恥骨結節":"ちこつけっせつ","恥骨弓":"ちこつきゅう","恥骨下角":"ちこつかかく","恥骨筋線":"ちこつきんせん","恥骨筋":"ちこつきん","恥骨":"ちこつ","仙骨盤面":"せんこつばんめん","仙骨神経叢":"せんこつしんけいそう","仙骨":"せんこつ","仙腸関節":"せんちょうかんせつ","仙結節靱帯":"せんけっせつじんたい","仙棘靱帯":"せんきょくじんたい","尾骨":"びこつ","月状面":"げつじょうめん","閉鎖孔":"へいさこう","閉鎖膜":"へいさまく","閉鎖神経":"へいさしんけい","内閉鎖筋":"ないへいさきん","閉鎖筋":"へいさきん","耳状面":"じじょうめん","弓状線":"きゅうじょうせん","殿筋粗面":"でんきんそめん","殿筋面":"でんきんめん","殿筋線":"でんきんせん","大殿筋":"だいでんきん","中殿筋":"ちゅうでんきん","小殿筋":"しょうでんきん","大臀筋":"だいでんきん","中臀筋":"ちゅうでんきん","小臀筋":"しょうでんきん","上殿神経":"じょうでんしんけい","下殿神経":"かでんしんけい","鼠径靱帯":"そけいじんたい","靱帯":"じんたい","線維軟骨":"せんいなんこつ","分界線":"ぶんかいせん","岬角":"こうかく","骨盤腔":"こつばんくう","骨盤上口":"こつばんじょうこう","骨盤下口":"こつばんかこう","大骨盤":"だいこつばん","小骨盤":"しょうこつばん","骨盤":"こつばん","解剖結合線":"かいぼうけつごうせん","真結合線":"しんけつごうせん","産科結合線":"さんかけつごうせん","対角結合線":"たいかくけつごうせん","児頭":"じとう","大腿骨頭靱帯":"だいたいこつとうじんたい","大腿骨頭窩":"だいたいこつとうか","大体骨頭窩":"だいたいこつとうか","大腿骨頭":"だいたいこつとう","大腿骨頚":"だいたいこつけい","大腿骨頸":"だいたいこつけい","大腿骨体":"だいたいこつたい","大腿骨":"だいたいこつ","大腿四頭筋":"だいたいしとうきん","大腿直筋":"だいたいちょっきん","大腿神経":"だいたいしんけい","頚体角":"けいたいかく","大転子":"だいてんし","小転子":"しょうてんし","転子窩":"てんしか","転子間稜":"てんしかんりょう","梨状筋":"りじょうきん","腸腰筋":"ちょうようきん","大腰筋":"だいようきん","粗線":"そせん","内側唇":"ないそくしん","外側唇":"がいそくしん","内側上顆":"ないそくじょうか","外側上顆":"がいそくじょうか","内側顆":"ないそくか","外側顆":"がいそくか","顆間窩":"かかんか","顆間隆起":"かかんりゅうき","膝窩面":"しっかめん","膝蓋面":"しつがいめん","膝蓋骨底":"しつがいこつてい","膝蓋骨尖":"しつがいこつせん","膝蓋骨":"しつがいこつ","膝蓋靱帯":"しつがいじんたい","内転筋結節":"ないてんきんけっせつ","内転筋腱裂孔":"ないてんきんけんれっこう","内転筋裂孔":"ないてんきんれっこう","長内転筋":"ちょうないてんきん","⻑内転筋":"ちょうないてんきん","短内転筋":"たんないてんきん","大内転筋":"だいないてんきん","内転筋":"ないてんきん","内側広筋":"ないそくこうきん","中間広筋":"ちゅうかんこうきん","外側広筋":"がいそくこうきん","広筋":"こうきん","腸脛靱帯":"ちょうけいじんたい","骨粗鬆症":"こつそしょうしょう","骨接合術":"こつせつごうじゅつ","人工骨頭置換術":"じんこうこっとうちかんじゅつ","種子骨":"しゅしこつ","管状骨":"かんじょうこつ","脛骨粗面":"けいこつそめん","脛骨神経":"けいこつしんけい","脛骨体":"けいこつたい","脛骨":"けいこつ","腓骨関節面":"ひこつかんせつめん","腓骨頭関節面":"ひこつとうかんせつめん","腓骨切痕":"ひこつせっこん","腓骨頭":"ひこつとう","腓骨体":"ひこつたい","腓骨":"ひこつ","腓腹筋":"ひふくきん","脛腓靱帯結合":"けいひじんたいけつごう","脛腓関節":"けいひかんせつ","骨間縁":"こつかんえん","骨間膜":"こつかんまく","内果溝":"ないかこう","外果関節面":"がいかかんせつめん","内果":"ないか","外果":"がいか","関節半月":"かんせつはんげつ","下腿三頭筋":"かたいさんとうきん","踵骨隆起":"しょうこつりゅうき","踵骨腱":"しょうこつけん","踵骨":"しょうこつ","距骨滑車":"きょこつかっしゃ","距骨":"きょこつ","載距突起":"さいきょとっき","距腿関節":"きょたいかんせつ","舟状骨":"しゅうじょうこつ","楔状骨":"けつじょうこつ","立方骨":"りっぽうこつ","足根骨":"そっこんこつ","中足骨":"ちゅうそくこつ","趾骨":"しこつ","縦足弓":"じゅうそくきゅう","横足弓":"おうそくきゅう","縦束弓":"じゅうそくきゅう","扁平部":"へんぺいぶ","癒合":"ゆごう","骨化":"こつか","弯曲":"わんきょく","稜線":"りょうせん","鉛直線":"えんちょくせん","漏斗型":"ろうとがた","起始":"きし","底屈":"ていくつ","背屈":"はいくつ","外旋":"がいせん","壊疽":"えそ","腰椎":"ようつい","隆椎":"りゅうつい","仙椎":"せんつい","骨幹部":"こっかんぶ","切痕":"せっこん","粗面":"そめん","筋線":"きんせん"};
+const FRE=new RegExp(Object.keys(FURI).sort((a,b)=>b.length-a.length).join('|'),'g');
+const furi=t=>st.furi?esc(t).replace(FRE,m=>`<ruby>${m}<rt>${FURI[m]}</rt></ruby>`):esc(t);
+function kw(ln,hide,prefix,onlyIdx){let i=0;return ln.split(/(\{[^}]+\})/).map(seg=>{if(!/^\{.*\}$/.test(seg))return furi(seg);const w=seg.slice(1,-1);const id=`${prefix}-${i}`;const hid=onlyIdx===undefined?(hide&&!open[id]):(i===onlyIdx&&!open[id]);i++;return `<span class="k${hid?' hid':''}" data-k="${id}" role="button" tabindex="0" aria-label="${hid?'隠れた語句：タップで表示':esc(w)}">${furi(w)}</span>`;}).join('');}
 function bullets(b,n,hide){let li=0;const one=ln=>`<li>${kw(ln,hide,`k${n}-${li++}`)}`;return '<ul>'+b.map(x=>Array.isArray(x)?'<ul>'+x.map(one).join('')+'</ul>':one(x)).join('')+'</ul>';}
 function figHTML(n,opts={}){
   const ms=masksOf(n).filter(m=>m.user||m.e||!st.figExam||m.id===opts.target);
@@ -258,7 +268,7 @@ function weak(){
   const nf=Object.keys(marks).filter(id=>(id[0]==='f'||id[0]==='u')&&marks[id]==='ng');
   if(!ng.length&&!nf.length) return `<div class="empty">まだ苦手な語句はありません。一問一答で「まだ」を選ぶとここに集まります。</div>`;
   return `<div class="bar"><h2>苦手 ${ng.length+nf.length}件</h2><button class="btn pri" id="drill">苦手だけ出題</button><button class="btn" id="clearNg">苦手を全部消す</button></div>
-  <div class="weak">${ng.map(q=>`<div><b>${esc(q.w)}</b><span>${kw(q.ln,false,'w'+q.id,-1)}</span><small>${esc(q.src)}</small></div>`).join('')}
+  <div class="weak">${ng.map(q=>`<div><b>${furi(q.w)}</b><span>${kw(q.ln,false,'w'+q.id,-1)}</span><small>${esc(q.src)}</small></div>`).join('')}
   ${nf.length?`<div><b>図のラベル ${nf.length}件</b><span>${[...new Set(nf.map(id=>+id.slice(1).split('-')[0]))].sort((a,b)=>a-b).map(n=>`<button class="btn" data-go="${n}" style="min-height:36px;padding:2px 10px;margin:2px">スライド${n}</button>`).join('')}</span></div>`:''}</div>`;
 }
 function guide(){
@@ -275,6 +285,7 @@ function guide(){
   <p class="hint">太字の語句だけを隠しています。タップでめくる、もう一度タップで隠す。</p>`;
 }
 function render(){
+  const fb=document.getElementById('furi');fb.setAttribute('aria-pressed',st.furi);fb.textContent='ふりがな：'+(st.furi?'あり':'なし');
   const v=st.view;
   for(const b of document.querySelectorAll('nav.tabs button')) b.setAttribute('aria-selected',b.dataset.v===v);
   const main=document.getElementById('main');
@@ -288,6 +299,7 @@ function go(n){st.slide=n;open={};editMode=false;render();window.scrollTo({top:0
 const step=d=>{const k=S.findIndex(s=>s[0]===st.slide)+d;if(S[k])go(S[k][0]);};
 function grade(r){const q=deck[pos];marks[q.id]=r;save('marks',marks);pos++;shown=false;open={};render();}
 
+document.getElementById('furi').addEventListener('click',()=>{st.furi=!st.furi;render();});
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.view=b.dataset.v;if(st.view==='card')buildDeck();open={};editMode=false;full=false;render();});
 const main=document.getElementById('main');
 main.addEventListener('click',e=>{
