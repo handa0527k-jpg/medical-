@@ -121,7 +121,8 @@ rt{font-size:.52em;font-weight:400;letter-spacing:0;color:var(--mute)}
 .parts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .layout.one{grid-template-columns:minmax(0,1fr)}
 
-max-width:1240px;margin:auto;padding:0 max(16px,4vw) 32px;font-size:13px;color:var(--mute)}
+footer{max-width:1240px;margin:auto;padding:0 max(16px,4vw) 32px;font-size:13px;color:var(--mute)}
+.rd.off{display:none}
 </style>
 </head>
 <body>
@@ -252,7 +253,7 @@ function figHTML(n,opts={}){
 }
 function readings(n,ms,all){
   const hid=new Set(all?[]:ms.filter(m=>m.hidden).map(m=>m.id));
-  return ms.filter(m=>m.r&&m.e&&!hid.has(m.id)).map(m=>`<span class="rd" style="left:${m.x*100}%;top:${(m.u?m.y-m.h*1.05:m.y)*100}%">${esc(m.r)}</span>`).join('');
+  return ms.filter(m=>m.r&&m.e).map(m=>`<span class="rd${hid.has(m.id)?' off':''}" data-r="${m.id}" style="left:${m.x*100}%;top:${(m.u?m.y-m.h*1.05:m.y)*100}%">${esc(m.r)}</span>`).join('');
 }
 function sheet(){
   const k=S.findIndex(s=>s[0]===st.slide), [n,t,b]=S[k];
@@ -347,7 +348,7 @@ main.addEventListener('click',e=>{
     if(editMode){const n=st.slide,e2=edits[n]||(edits[n]={add:[],del:[]});const id=t.dataset.m;
       if(id[0]==='u'){const tag=id.split('-')[1];e2.add=e2.add.filter((a,i)=>String(a[4]||i)!==tag);}else e2.del.push(id);
       save('edits',edits);render();return;}
-    open[t.dataset.m]=!open[t.dataset.m];t.classList.toggle('open',!!open[t.dataset.m]||!st.hideFig);return;}
+    open[t.dataset.m]=!open[t.dataset.m];const on=!!open[t.dataset.m]||!st.hideFig;t.classList.toggle('open',on);const rd=document.querySelector(`.rd[data-r="${CSS.escape(t.dataset.m)}"]`);if(rd)rd.classList.toggle('off',!on);return;}
   if(t.dataset.z!==undefined){const d=+t.dataset.z;setZ(d===0?1:d>0?st.z*1.5:st.z/1.5);return;}
   const id=t.id;
   if(t.dataset.s)return go(+t.dataset.s);
