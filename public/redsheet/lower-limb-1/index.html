@@ -252,7 +252,7 @@ function figHTML(n,opts={}){
 }
 function readings(n,ms,all){
   const hid=new Set(all?[]:ms.filter(m=>m.hidden).map(m=>m.id));
-  return masksOf(n).filter(m=>m.r&&!hid.has(m.id)).map(m=>`<span class="rd" style="left:${m.x*100}%;top:${(m.u?m.y-m.h*1.05:m.y)*100}%">${esc(m.r)}</span>`).join('');
+  return ms.filter(m=>m.r&&m.e&&!hid.has(m.id)).map(m=>`<span class="rd" style="left:${m.x*100}%;top:${(m.u?m.y-m.h*1.05:m.y)*100}%">${esc(m.r)}</span>`).join('');
 }
 function sheet(){
   const k=S.findIndex(s=>s[0]===st.slide), [n,t,b]=S[k];
