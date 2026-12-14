@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}canvas{display:block}#g{position:absolute;left:0;top:0;pointer-events:none}</style></head><body>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const W=800,H=800;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.localClippingEnabled=true;const CP=new THREE.Plane(new THREE.Vector3(0,-1,0),100);document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xffffff);
+sc.add(new THREE.HemisphereLight(0xffffff,0x707070,1.0));const dl=new THREE.DirectionalLight(0xffffff,2.2);sc.add(dl);const dl2=new THREE.DirectionalLight(0xffffff,.6);sc.add(dl2);
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,-100,100);
+let meshes={},meta;
+async function loadUnit(u){
+  meta=await (await fetch(`m/${u}.json`)).json();const buf=await (await fetch(`m/${u}.bin`)).arrayBuffer();
+  for(const b of meta.bones){
+    const p=new Int16Array(buf,b.o,b.nv*3),f=b.nv<65536?new Uint16Array(buf,b.o+b.nv*6,b.nf*3):new Uint32Array(buf,b.o+b.nv*6,b.nf*3);
+    const pos=new Float32Array(b.nv*3);for(let i=0;i<b.nv;i++){pos[i*3]=p[i*3]/32767;pos[i*3+1]=p[i*3+2]/32767;pos[i*3+2]=-p[i*3+1]/32767;}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(f.slice(),1));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xe8dcc0,roughness:.8,side:THREE.DoubleSide,clippingPlanes:[CP]}));m.name=b.id;sc.add(m);meshes[b.id]=m;}
+}
+const V={ant:[0,0,1],post:[0,0,-1],lat:[-1,0,0],med:[1,0,0],sup:[0,1,0],inf:[0,-1,0],antlat:[-.7,0,.7],postlat:[-.7,0,-.7],antmed:[.7,0,.7],postmed:[.7,0,-.7],left:[1,0,0],right:[-1,0,0]};
+let box;
+window.show=(ids,view,pad=1.08,hl,reg,clip)=>{
+  for(const k in meshes){meshes[k].visible=ids.includes(k);meshes[k].material.color.set(hl&&hl.includes(k)?0xf0a080:0xe8dcc0);}
+  box=new THREE.Box3();ids.forEach(i=>box.expandByObject(meshes[i]));CP.constant=100;if(clip!=null){CP.constant=box.min.y+(box.max.y-box.min.y)*clip;}
+  if(reg){const y0=box.min.y+(box.max.y-box.min.y)*reg[0],y1=box.min.y+(box.max.y-box.min.y)*reg[1];const nb=new THREE.Box3();
+    for(const i of ids){const a=meshes[i].geometry.attributes.position;for(let k=0;k<a.count;k++){const y=a.getY(k);if(y>=y0&&y<=y1)nb.expandByPoint(new THREE.Vector3(a.getX(k),y,a.getZ(k)));}}box=nb;}const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+  const d=new THREE.Vector3(...V[view]).normalize();cam.position.copy(c).addScaledVector(d,5);cam.up.set(0,1,0);if(Math.abs(d.y)>.9)cam.up.set(0,0,view==='sup'?-1:1);cam.lookAt(c);cam.updateMatrixWorld();
+  // fit
+  const pts=[];for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])pts.push(new THREE.Vector3(x,y,z).applyMatrix4(cam.matrixWorldInverse));
+  let mx=0;for(const p of pts)mx=Math.max(mx,Math.abs(p.x),Math.abs(p.y));
+  const hx=Math.max(...pts.map(p=>p.x)),lx=Math.min(...pts.map(p=>p.x)),hy=Math.max(...pts.map(p=>p.y)),ly=Math.min(...pts.map(p=>p.y));
+  const half=Math.max(hx-lx,hy-ly)/2*pad,cx=(hx+lx)/2,cy=(hy+ly)/2;
+  cam.left=cx-half;cam.right=cx+half;cam.top=cy+half;cam.bottom=cy-half;cam.updateProjectionMatrix();
+  dl.position.copy(cam.position).add(new THREE.Vector3(0,3,0)).add(new THREE.Vector3().crossVectors(d,cam.up).multiplyScalar(2));dl2.position.copy(cam.position);
+  r.render(sc,cam);return true;};
+window.pick=(x,y,hole)=>{const rc=new THREE.Raycaster();const vis=Object.values(meshes).filter(m=>m.visible);
+  const at=(x,y)=>{rc.setFromCamera(new THREE.Vector2(x/50-1,1-y/50),cam);return rc.intersectObjects(vis).find(h=>h.point.y<=CP.constant);};
+  if(!hole){let h=at(x,y);for(let r=.5;!h&&r<6;r+=.5)for(let k=0;k<16&&!h;k++)h=at(x+r*Math.cos(k*Math.PI/8),y+r*Math.sin(k*Math.PI/8));return h?{b:h.object.name,p:h.point.toArray().map(v=>+v.toFixed(4))}:null;}
+  const pts=[];let nm=null;for(let k=0;k<24;k++){const an=k/24*Math.PI*2;for(let r=1;r<40;r+=.5){const h=at(x+r*Math.cos(an),y+r*Math.sin(an));if(h){pts.push(h.point);nm=h.object.name;break;}}}
+  if(!pts.length)return null;const c=new THREE.Vector3();pts.forEach(p=>c.add(p));c.divideScalar(pts.length);
+  // keep in view line: project centroid depth onto ray through (x,y)
+  rc.setFromCamera(new THREE.Vector2(x/50-1,1-y/50),cam);const o=rc.ray.origin,d=rc.ray.direction;const t=c.clone().sub(o).dot(d);const q=o.clone().addScaledVector(d,t);
+  return {b:nm,p:q.toArray().map(v=>+v.toFixed(4)),hole:1};};
+const pins=new THREE.Group();sc.add(pins);
+window.pins=(arr)=>{pins.clear();for(const [p,c] of arr){const m=new THREE.Mesh(new THREE.SphereGeometry(.006),new THREE.MeshBasicMaterial({color:c||0xd01020,depthTest:false}));m.renderOrder=9;m.position.set(...p);pins.add(m);}r.render(sc,cam);};
+window.proj=(p)=>{const v=new THREE.Vector3(...p).project(cam);return [(v.x+1)*50,(1-v.y)/2*100];};
+window.load=loadUnit;window.ready=true;
+</script></body></html>
