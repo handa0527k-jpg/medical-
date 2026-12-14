@@ -107,6 +107,7 @@ footer a{color:inherit}
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -114,16 +115,18 @@ const LS={get(k,d){try{const v=localStorage.getItem('b3d:'+k);return v?JSON.pars
 const UNITS={lower:{name:'下肢の骨',sub:'骨学実習 第3回',groups:[['骨盤','hipR hipL sacrum'],['寛骨','hipR'],['大腿骨','femur'],['脛骨・腓骨','tibia fibula'],['膝蓋骨','patella'],['足の骨','talus calc navic cuboid cunM cunI cunL mt1 mt2 mt3 mt4 mt5 tp1 tp2 tp3 tp4 tp5 tm2 tm3 tm4 tm5 td1 td2 td3 td4 td5']]},
  upper:{name:'上肢の骨',sub:'骨学実習 第2回',groups:[['鎖骨','clav'],['肩甲骨','scap'],['上腕骨','hum'],['橈骨・尺骨','rad uln'],['手の骨','scaph lun triq pisi trpm trpd capi ham mc1 mc2 mc3 mc4 mc5 fp1 fp2 fp3 fp4 fp5 fm2 fm3 fm4 fm5 fd1 fd2 fd3 fd4 fd5']]},
  skull:{name:'頭蓋骨',sub:'骨学実習 第4回',groups:[['頭蓋','front parR parL occ tempR tempL sphen ethm maxR maxL nasR nasL zygR zygL lacR lacL palR palL concR concL vomer'],['下顎骨','mand'],['前頭骨','front'],['頭頂骨','parR parL'],['後頭骨','occ'],['側頭骨','tempR tempL'],['蝶形骨','sphen'],['篩骨','ethm'],['上顎骨','maxR maxL'],['顔面の小さな骨','nasR nasL zygR zygL lacR lacL palR palL concR concL vomer']]}};
-const st={listOpen:matchMedia('(min-width:881px)').matches||!!LS.get('move',0),unit:LS.get('unit','lower'),view:'look',furi:LS.get('furi',true),hide:true,grp:-1,clip:false,move:false,all:true};
+const st={disp:LS.get('disp','all'),listOpen:matchMedia('(min-width:881px)').matches||!!LS.get('move',0),unit:LS.get('unit','lower'),view:'look',furi:LS.get('furi',true),hide:true,grp:-1,clip:false,move:false,all:true};
 let TERMS,meta,bones={},open={},prog={},moved={},Q=null,mus=null,selB=null,fly=null;
 // ---------- three
 const stage=$('#stage'),labels=$('#labels'),arrows=$('#arrows');
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;stage.prepend(R.domElement);
 const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(32,1,.01,50);cam.position.set(0,0,4);
-scene.add(new THREE.HemisphereLight(0xffffff,0x6b6258,1.15));const key=new THREE.DirectionalLight(0xffffff,2.1);cam.add(key);key.position.set(1.2,1.8,.5);const fill=new THREE.DirectionalLight(0xffffff,.5);cam.add(fill);fill.position.set(-1.5,-.5,1);scene.add(cam);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;
+{const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.42;}
+scene.add(new THREE.HemisphereLight(0xfff6e8,0x5a4f42,.75));const key=new THREE.DirectionalLight(0xfff3e0,2.3);cam.add(key);key.position.set(1.2,1.8,.5);const fill=new THREE.DirectionalLight(0xffffff,.5);cam.add(fill);fill.position.set(-1.5,-.5,1);scene.add(cam);
 const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.rotateSpeed=.8;ctl.minDistance=.08;ctl.maxDistance=8;
 const CLIP=new THREE.Plane(new THREE.Vector3(0,-1,0),99);
-const BONE=0xe9dcc2,SEL=0xf2b48c,DIM=0xcfc8bb;
+const BONE=0xeadcc0,SEL=0xf2b48c,DIM=0xcfc8bb;const US={uS:{value:100}};
 const pinG=new THREE.SphereGeometry(1,16,12),pinM=new THREE.MeshBasicMaterial({color:0xe0262f}),pinQ=new THREE.MeshBasicMaterial({color:0xffd400}),pinO=new THREE.MeshBasicMaterial({color:0x1d6fe0});
 const lineM=new THREE.MeshBasicMaterial({color:0x8a3a8a,transparent:true,opacity:.38,depthTest:false});const pins=new THREE.Group();scene.add(pins);const lines=new THREE.Group();scene.add(lines);
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
@@ -131,13 +134,26 @@ new ResizeObserver(resize).observe(stage);
 // ---------- 孔（実寸で骨に穴をあける：円柱の内側の面を描かない）
 const HMAX=32,HU={uHN:{value:0},uHA:{value:Array.from({length:HMAX},()=>new THREE.Vector3())},uHB:{value:Array.from({length:HMAX},()=>new THREE.Vector3())},uHR:{value:new Array(HMAX).fill(0)}};
 function setHoles(H){HU.uHN.value=Math.min(H.length,HMAX);H.slice(0,HMAX).forEach((h,i)=>{HU.uHA.value[i].set(...h.a);HU.uHB.value[i].set(...h.b);HU.uHR.value[i]=h.cap?-h.r:h.r;});}
-function boneMat(){const mt=new THREE.MeshStandardMaterial({color:BONE,roughness:.78,metalness:0,clippingPlanes:[CLIP],side:THREE.DoubleSide});
-  mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,HU);
-    sh.vertexShader='attribute vec2 hl;varying vec2 vHL;varying vec3 vOP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vHL=hl;');
-    sh.fragmentShader=`varying vec2 vHL;varying vec3 vOP;uniform int uHN;uniform vec3 uHA[${HMAX}];uniform vec3 uHB[${HMAX}];uniform float uHR[${HMAX}];\n`+sh.fragmentShader
+const NOISE=`float h3(vec3 p){p=mod(p,289.);vec3 q=fract(p*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){return .55*vn(p)+.3*vn(p*2.03+7.1)+.15*vn(p*4.1+3.7);}`;
+function boneMat(){const mt=new THREE.MeshStandardMaterial({color:BONE,roughness:.86,metalness:0,clippingPlanes:[CLIP],side:THREE.DoubleSide});
+  mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,HU,US);
+    sh.vertexShader='attribute vec2 hl;attribute float ao;varying vec2 vHL;varying vec3 vOP;varying float vAO;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vHL=hl;vAO=ao;');
+    sh.fragmentShader=`varying vec2 vHL;varying vec3 vOP;varying float vAO;uniform float uS;\n${NOISE}\nuniform int uHN;uniform vec3 uHA[${HMAX}];uniform vec3 uHB[${HMAX}];uniform float uHR[${HMAX}];\n`+sh.fragmentShader
       .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
   float hDark=0.;for(int i=0;i<${HMAX};i++){if(i>=uHN)break;vec3 ab=uHB[i]-uHA[i];float t=dot(vOP-uHA[i],ab)/dot(ab,ab);float dd=length(vOP-uHA[i]-ab*t),rr=abs(uHR[i]);if(t>=0.&&t<=1.&&dd<rr)discard;if(t>1.&&t<(uHR[i]<0.?3.5:1.6)&&dd<rr*1.15)hDark=1.;}`)
-      .replace('#include <color_fragment>','#include <color_fragment>\n  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.27,.2),clamp(vHL.x,0.,1.)*.85);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.47,.9),clamp(vHL.y,0.,1.)*.85);\n  if(!gl_FrontFacing||hDark>0.)diffuseColor.rgb*=vec3(.46,.36,.28);');};
+      .replace('#include <color_fragment>',`#include <color_fragment>
+  vec3 pm=vOP*uS;float px=length(fwidth(pm));float fHi=clamp(1.-px*1.2,0.,1.),fMd=clamp(1.-px*.3,0.,1.);
+  float nLo=fbm(pm*.05),nHi=vn(pm*.9),nMd=fbm(pm*.25);
+  diffuseColor.rgb*=mix(vec3(.84,.77,.64),vec3(1.03,1.01,.97),smoothstep(.2,.8,nLo));
+  diffuseColor.rgb*=1.+fMd*(.08*nMd-.04);diffuseColor.rgb*=1.-fHi*.07*smoothstep(.55,.95,nHi);
+  diffuseColor.rgb*=mix(vec3(.55,.45,.36),vec3(1.),vAO);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.27,.2),clamp(vHL.x,0.,1.)*.85);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.47,.9),clamp(vHL.y,0.,1.)*.85);\n  if(!gl_FrontFacing||hDark>0.)diffuseColor.rgb*=vec3(.46,.36,.28);`)
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n  roughnessFactor=clamp(roughnessFactor-.12*fMd*nMd+.06*(1.-vAO),.55,1.);')
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {float fb=clamp(1.-px*.9,0.,1.);float bh=fb*(.6*vn(pm*.8)+.4*fMd*vn(pm*.25));vec3 sp=-vViewPosition;vec3 sx=dFdx(sp),sy=dFdy(sp);vec2 dh=vec2(dFdx(bh),dFdy(bh))*(.45/uS);
+   vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1)*faceDirection;vec3 gr=sign(det)*(dh.x*r1+dh.y*r2);normal=normalize(abs(det)*normal-gr*.9);}`);};
   return mt;}
 // ---------- 範囲の色付け（面・線・口）
 const rgG=new THREE.Group();scene.add(rgG);let rgOn=[],hlT=null;
@@ -162,8 +178,9 @@ function regionFocus(){const ids=new Set(visIds());let L=[];
   if(st.view==='quiz'){if(Q&&Q.t.k==='p')L=[[Q.t,1]];}
   else if(st.view==='mus'){if(mus)L=mus._P.map(t=>[t,t.k==='o'?2:1]);}
   else if(hlT&&hlT.k==='p'&&ids.has(hlT.b))L=[[hlT,1]];
+  if(st.disp==='none'&&st.view!=='quiz')L=[];
   setRegions(L);
-  if(st.view==='look'&&!selB){if(hlT)termCard(hlT);else $('#pick').innerHTML='';}}
+  if(st.view==='look'&&!selB){if(hlT&&st.disp!=='none'&&st.disp!=='color')termCard(hlT);else $('#pick').innerHTML=st.disp==='one'&&!st.move?'<span class="tb">右の「部位の一覧」から部位を選ぶと、その部位だけを表示します</span>':'';}}
 // ---------- data
 async function getJSON(u){const r=await fetch(u);return r.json();}
 async function loadUnit(u){
@@ -177,15 +194,25 @@ async function loadUnit(u){
   for(const b of meta.bones){
     const p=new Int16Array(buf.buffer,b.o,b.nv*3),f=new Uint16Array(buf.buffer,b.o+b.nv*6,b.nf*3);
     const pos=new Float32Array(b.nv*3);for(let i=0;i<b.nv;i++){pos[i*3]=p[i*3]/32767;pos[i*3+1]=p[i*3+2]/32767;pos[i*3+2]=-p[i*3+1]/32767;}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(f.slice(),1));g.computeVertexNormals();g.computeBoundingSphere();g.setAttribute('hl',new THREE.BufferAttribute(new Float32Array(b.nv*2),2));
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(f.slice(),1));g.computeVertexNormals();g.computeBoundingSphere();g.setAttribute('hl',new THREE.BufferAttribute(new Float32Array(b.nv*2),2));g.setAttribute('ao',new THREE.BufferAttribute(cavity(pos,g.index.array,g.attributes.normal.array,meta.s||100),1));
     const m=new THREE.Mesh(g,boneMat());m.userData=b;bones[b.id]=m;scene.add(m);}
-  setHoles(TERMS[u].holes||[]);
+  setHoles(TERMS[u].holes||[]);US.uS.value=meta.s||100;
   $('#load').style.display='none';
   sampleBones();
   const T=TERMS[u].terms;moved=LS.get('moved:'+u,{});prog=LS.get('prog:'+u,{});open={};
   T.forEach((t,i)=>{t.id=i;if(t.k==='p'){const mv=moved[t.t+'@'+t.b];t.v=new THREE.Vector3(...(mv||t.p));t.n=normalAt(t.b,t.v);}});
   st.grp=-1;selB=null;Q=null;mus=null;hlT=null;applyGroup(true);render();
 }
+// くぼみの陰影：位置を何回もならした面より奥にある頂点ほど暗くする（mm 単位）
+function cavity(P,I,N,s){const n=P.length/3;const deg=new Float32Array(n);const E=[];
+  for(let k=0;k<I.length;k+=3){const a=I[k],b=I[k+1],c=I[k+2];E.push(a,b,b,c,c,a);}
+  const ne=E.length/2;for(let k=0;k<ne;k++){deg[E[2*k]]++;deg[E[2*k+1]]++;}
+  let A=Float32Array.from(P);const B=new Float32Array(P.length);
+  for(let it=0;it<14;it++){B.fill(0);for(let k=0;k<ne;k++){const a=E[2*k]*3,b=E[2*k+1]*3;B[a]+=A[b];B[a+1]+=A[b+1];B[a+2]+=A[b+2];B[b]+=A[a];B[b+1]+=A[a+1];B[b+2]+=A[a+2];}
+    for(let i=0;i<n;i++){const d=deg[i];if(!d)continue;for(let j=0;j<3;j++)A[i*3+j]=A[i*3+j]*.4+.6*B[i*3+j]/d;}}
+  const out=new Float32Array(n);
+  for(let i=0;i<n;i++){const dx=P[i*3]-A[i*3],dy=P[i*3+1]-A[i*3+1],dz=P[i*3+2]-A[i*3+2];const d=(dx*N[i*3]+dy*N[i*3+1]+dz*N[i*3+2])*s;out[i]=Math.min(1,Math.max(0,1+d/2.0));}
+  return out;}
 function normalAt(b,v){const g=bones[b].geometry,P=g.attributes.position,N=g.attributes.normal;let bi=0,bd=1e9;for(let i=0;i<P.count;i++){const d=(P.getX(i)-v.x)**2+(P.getY(i)-v.y)**2+(P.getZ(i)-v.z)**2;if(d<bd){bd=d;bi=i;}}return new THREE.Vector3(N.getX(bi),N.getY(bi),N.getZ(bi)).normalize();}
 const furi=(w,r)=>st.furi&&r?`<ruby>${esc(w)}<rt>${esc(r)}</rt></ruby>`:esc(w);
 const terms=()=>TERMS[st.unit].terms;
@@ -209,9 +236,11 @@ $('#views').innerHTML=VIEWS.map(([n,v])=>`<button data-vw="${v}" aria-label="${n
 $('#views').onclick=e=>{const b=e.target.closest('[data-vw]');if(!b)return;const d=new THREE.Vector3(...b.dataset.vw.split(',').map(Number));const dist=cam.position.distanceTo(ctl.target);flyTo(ctl.target,ctl.target.clone().addScaledVector(d.normalize(),dist));};
 // ---------- pins & labels
 let shown=[];
-function pinList(){const ids=new Set(visIds());let T=terms().filter(t=>t.k==='p'&&ids.has(t.b));
+function pinList(full){const ids=new Set(visIds());let T=terms().filter(t=>t.k==='p'&&ids.has(t.b));
   if(st.view==='quiz'&&Q)T=Q.t.k==='p'?[Q.t]:[];
   if(st.view==='mus'){if(!mus)return[];T=mus._P.filter(t=>t.v&&ids.has(t.b));}
+  if(st.view==='look'&&!st.move&&!full){if(st.disp==='none'||st.disp==='color')T=[];else if(st.disp==='one')T=hlT&&T.includes(hlT)?[hlT]:[];}
+  if(st.view==='mus'&&(st.disp==='none'||st.disp==='color'))T=[];
   if(st.clip&&st.unit==='skull')T=T.filter(t=>t.v.y<CLIP.constant);
   return T;}
 function buildPins(){pins.clear();lines.clear();shown=pinList();const s=.0115;
@@ -296,10 +325,11 @@ function render(){
   const G=UNITS[st.unit].groups;
   tools.innerHTML=(st.view==='look'||st.view==='list'||st.view==='mus'?`<button class="btn${st.hide?' on':''}" id="tHide">部位名：${st.hide?'隠す':'見せる'}</button><button class="btn" id="tReset">めくり直す</button>`:'')
    +(st.unit==='skull'?`<button class="btn${st.clip?' on':''}" id="tClip">${st.clip?'頭蓋冠をもどす':'頭蓋冠をはずす（内頭蓋底）'}</button>`:'')
+   +(st.view==='look'||st.view==='mus'?`<button class="btn${st.disp!=='all'?' on':''}" id="tDisp" title="ラベル・矢印・色の表示を切りかえ">${DISP[st.view==='mus'&&st.disp==='one'?'all':st.disp]}</button>`:'')
    +(st.view==='look'?`<button class="btn${st.move?' on':''}" id="tMove">${st.move?'ピン移動を終える':'ピンを動かす'}</button>`:'');
   const grpChips=`<div class="chips" role="group" aria-label="表示する骨"><button data-g="-1" class="${st.grp<0?'on':''}">全体</button>${G.map(([n],i)=>`<button data-g="${i}" class="${st.grp===i?'on':''}">${esc(n)}</button>`).join('')}</div>`;
-  if(st.view==='look'){const T=pinList();
-    panel.innerHTML=`<h2>3Dで覚える</h2>${grpChips}<p class="hint">ドラッグで回転、ピンチ・ホイールで拡大、2本指・右ドラッグで移動。赤いラベルやピンをタップすると部位名が出て、その範囲（面・線・孔のふち）が赤く色づきます。骨をタップすると骨の名前が出ます。</p>
+  if(st.view==='look'){const T=pinList(true);
+    panel.innerHTML=`<h2>3Dで覚える</h2>${grpChips}<p class="hint">ドラッグで回転、ピンチ・ホイールで拡大、2本指・右ドラッグで移動。赤いラベルやピンをタップすると部位名が出て、その範囲（面・線・孔のふち）が赤く色づきます。骨をタップすると骨の名前が出ます。左上の「表示」ボタンで、ラベルと矢印を消して選んだ部位だけ・色だけ・骨だけにできます。</p>
     ${st.move?`<p class="hint" style="color:var(--red);font-weight:700">ピンを動かす：下の一覧で部位を選び、正しい位置の骨の表面をタップ。</p>`:''}
     <details class="dl" id="dl"${st.listOpen?' open':''}><summary>部位の一覧 <span class="stat">${T.length}か所・覚えた ${T.filter(t=>prog[t.t+'@'+t.b]===2).length}</span></summary>
     <div class="list">${T.map(t=>`<button class="it${prog[t.t+'@'+t.b]===1?' weak':''}" data-go="${t.id}"><span class="tag">${esc(boneJa(t.b))}</span><span class="k${isHidden(t)?' hid':''}">${furi(t.t,t.r)}</span>${st.move&&st.moveT===t.id?' ← 動かす':''}</button>`).join('')}</div></details>`;
@@ -308,6 +338,7 @@ function render(){
   if(st.view==='mus')musPanel();
   if(st.view==='list')listPanel();
 }
+const DISP={all:'表示：すべて',one:'表示：選んだ部位だけ',color:'表示：色だけ',none:'表示：骨だけ'};
 const boneJa=id=>{const b=meta.bones.find(x=>x.id===id);return b?b.ja.replace('（左）',''):'';};
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.view=b.dataset.v;Q=null;mus=null;st.move=false;st.moveT=null;selB=null;$('#pick').textContent='';
   if(st.view==='quiz')nextQ();if(st.view==='mus'&&st.grp>=0){st.grp=-1;applyGroup(true);}else applyGroup(false);render();};
@@ -317,7 +348,9 @@ tools.onclick=e=>{const id=e.target.id;
   if(id==='tHide'){st.hide=!st.hide;open={};buildPins();showPick();render();}
   if(id==='tReset'){open={};buildPins();showPick();render();}
   if(id==='tClip'){st.clip=!st.clip;applyGroup(false);frame(visIds(),st.clip?new THREE.Vector3(0,1,.35):null);render();}
-  if(id==='tMove'){st.move=!st.move;st.moveT=null;render();}};
+  if(id==='tMove'){st.move=!st.move;st.moveT=null;buildPins();render();}
+  if(id==='tDisp'){const o=st.view==='mus'?['all','color','none']:['all','one','color','none'];const c=st.view==='mus'&&st.disp==='one'?'all':st.disp;st.disp=o[(o.indexOf(c)+1)%o.length];LS.set('disp',st.disp);
+    if(st.disp==='one'&&!hlT){st.listOpen=true;}buildPins();render();}};
 panel.onclick=e=>{const g=e.target.closest('[data-g]');if(g){st.grp=+g.dataset.g;if(Q){nextQ();}applyGroup(true);render();return;}
   const go=e.target.closest('[data-go]');if(go){const t=terms()[+go.dataset.go];
     if(st.move){st.moveT=t.id;render();focus(t);return;}
