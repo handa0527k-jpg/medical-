@@ -416,8 +416,41 @@ if U=='skull':
         if a_ and b_:cn.append((a_[1]+b_[1])/2)
     cn.append(mo);put('下顎管',R(x=[np.array(cn)]))
 
+exec(open(ROOT+'mus_geo.py').read())
 # ======================================================================= output
 out={}
+def encR(r):
+    o={}
+    mk_={}
+    for b,m in r.m.items():
+        if m.any():mk_[b]=enc(m[B[b].inv])
+    if mk_:o['m']=mk_
+    if r.l:o['l']=[np.round(np.asarray(L),4).ravel().tolist() for L in r.l if len(L)>1]
+    if r.f:o['f']=[np.round(np.asarray(L),4).ravel().tolist() for L in r.f]
+    if r.x:o['x']=[np.round(np.asarray(L),4).ravel().tolist() for L in r.x]
+    return o
+def anchor(r):
+    # representative surface point (bone id, point) for a pin
+    best=None
+    for b,m in r.m.items():
+        if m.sum()>(best[2] if best else 0):best=(b,m,m.sum())
+    if best:
+        b,m,_=best;W=B[b].W[m];c=W.mean(0);return b,W[np.argmin(np.linalg.norm(W-c,axis=1))]
+    for L in r.l:
+        L=np.asarray(L)
+        if len(L):
+            p=L[len(L)//2];bb=min(B,key=lambda k:B[k].kd.query(p)[0]);return bb,p
+    return None,None
+MUSOUT={}
+for t,r in list(REG.items()):
+    if t.startswith('M:'):
+        P=[]
+        for k,lab,rr in r:
+            o=encR(rr);b,p=anchor(rr);q={'k':k,'n':lab}
+            if o:q['rg']=o
+            if b:q['b']=b;q['p']=np.round(p,4).tolist()
+            P.append(q)
+        MUSOUT[t[2:]]=P;del REG[t]
 for t,r in REG.items():
     if r is None:continue
     o={}
@@ -429,5 +462,6 @@ for t,r in REG.items():
     if r.f:o['f']=[np.round(np.asarray(L),4).ravel().tolist() for L in r.f]
     if r.x:o['x']=[np.round(np.asarray(L),4).ravel().tolist() for L in r.x]
     if o:out[t]=o
+out['__mus']=MUSOUT
 json.dump(out,open(ROOT+f'region_{U}.json','w'),ensure_ascii=False,separators=(',',':'))
 print(U,len(out),'regions',sorted(set(PIN)-set(k.split('@')[0] for k in out)))

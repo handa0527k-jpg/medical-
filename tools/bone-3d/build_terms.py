@@ -66,9 +66,14 @@ for u in ['lower','upper','skull']:
     sec,txt=ctx(name);T.append({'k':'b','t':name,'r':F.get(name,''),'ids':ids,'sec':sec,'s':txt})
   for name,ids in JOINTS[u].items():
     sec,txt=ctx(name);T.append({'k':'j','t':name,'r':F.get(name,''),'ids':ids,'sec':sec,'s':txt})
+  import importlib.util,sys as _s;_s.path.insert(0,D+'b3');from mus_text import MT
+  RGm=(json.load(open(D+f'b3/region_{u}.json')) if os.path.exists(D+f'b3/region_{u}.json') else {}).get('__mus',{})
   M=[]
-  for name,o,a,i in MUS[u]:
-    M.append({'t':name,'r':F.get(name,''),'o':o,'a':a,'i':i})
+  for name,grp,rd,act,nv,note in MT[u]:
+    P=RGm.get(name,[])
+    if not P:print('NO GEOM',u,name)
+    M.append({'t':name,'r':rd or F.get(name,''),'g':grp,'act':act,'nv':nv,'note':note,'parts':P,
+      'o':'・'.join(q['n'] for q in P if q['k']=='o'),'i':'・'.join(q['n'] for q in P if q['k']=='i')})
   miss=[x['t'] for x in T if x['r']=='' and not re.fullmatch(r'[ァ-ヶー]+',x['t']) and x['t'] not in ('オトガイ','ブレグマ','ラムダ')]
   print(u,len(T),'terms',sum(x['k']=='p' for x in T),'pins; no reading:',miss,' muscles',[m['t'] for m in M if not m['r']])
   out[u]={'terms':T,'mus':M}
