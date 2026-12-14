@@ -73,4 +73,9 @@ for u in ['lower','upper','skull']:
   print(u,len(T),'terms',sum(x['k']=='p' for x in T),'pins; no reading:',miss,' muscles',[m['t'] for m in M if not m['r']])
   out[u]={'terms':T,'mus':M}
   if HO['holes']:out[u]['holes']=HO['holes']
+  RG=json.load(open(D+f'b3/region_{u}.json')) if os.path.exists(D+f'b3/region_{u}.json') else {}
+  for x in T:
+    if x['k']=='p':
+      r=RG.get(x['t']+'@'+x['b']) or RG.get(x['t'])
+      if r:x['rg']=r
 json.dump(out,open(D+'b3/site/terms.json','w'),ensure_ascii=False,separators=(',',':'))
