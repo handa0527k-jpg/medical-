@@ -200,7 +200,8 @@ let lastMove=0;ctl.addEventListener('change',()=>{lastMove=performance.now();});
 function loop(now){requestAnimationFrame(loop);
   if(fly){const k=Math.min(1,(now-fly.t0)/650),e=k<.5?2*k*k:1-(-2*k+2)**2/2;ctl.target.lerpVectors(fly.a,fly.b,e);cam.position.lerpVectors(fly.p,fly.q,e);if(k>=1)fly=null;}
   ctl.update();
-  if(st.view==='quiz'&&pins.children[0]){const s=.0115*(1.5+.5*Math.sin(now/180));pins.children[0].scale.setScalar(s);}
+  {const k=2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))/Math.max(1,stage.clientHeight);const px=st.view==='quiz'?6+2*Math.sin(now/180):3.5;
+   for(const m of pins.children)m.scale.setScalar(cam.position.distanceTo(m.position)*k*px);}
   R.render(scene,cam);
   if(lastMove&&now-lastMove>120){lastMove=0;occl();}
   place();}
