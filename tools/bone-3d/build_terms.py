@@ -43,7 +43,10 @@ MUS={
 BN={'lower':'下肢の骨','upper':'上肢の骨','skull':'頭蓋骨'}
 out={}
 for u in ['lower','upper','skull']:
-  S=sents(u);H=json.load(open(D+f'b3/hit_{u}.json'));meta=json.load(open(D+f'b3/site/m/{u}.json'))
+  S=sents(u);H=json.load(open(D+f'b3/hit_{u}.json'));import os;HO=json.load(open(D+f'b3/hole_{u}.json')) if os.path.exists(D+f'b3/hole_{u}.json') else {'holes':[],'pins':{}}
+  for q in H:
+    if q['t'] in HO['pins']:q['hit']=HO['pins'][q['t']]
+  meta=json.load(open(D+f'b3/site/m/{u}.json'))
   def ctx(t,bone=None):
     best=None
     for sec,terms,txt in S:
@@ -69,4 +72,5 @@ for u in ['lower','upper','skull']:
   miss=[x['t'] for x in T if x['r']=='' and not re.fullmatch(r'[ァ-ヶー]+',x['t']) and x['t'] not in ('オトガイ','ブレグマ','ラムダ')]
   print(u,len(T),'terms',sum(x['k']=='p' for x in T),'pins; no reading:',miss,' muscles',[m['t'] for m in M if not m['r']])
   out[u]={'terms':T,'mus':M}
+  if HO['holes']:out[u]['holes']=HO['holes']
 json.dump(out,open(D+'b3/site/terms.json','w'),ensure_ascii=False,separators=(',',':'))

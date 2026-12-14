@@ -2,7 +2,8 @@ import sys,json
 from PIL import Image,ImageDraw,ImageFont
 out,files,names=sys.argv[1],json.loads(sys.argv[2]),json.loads(sys.argv[3])
 f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',12);fb=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',15)
-N=len(files);P=560
+import os
+N=len(files);P=int(os.environ.get('P','560'))
 o=Image.new('RGB',(P*min(N,3),P*((N+2)//3)),'white')
 for k,(fn,v,lab) in enumerate(files):
   im=Image.open(fn).convert('RGB').resize((P,P));d=ImageDraw.Draw(im)
