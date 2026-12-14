@@ -51,6 +51,12 @@ details.dl{border-top:1px solid var(--line);padding-top:8px}
 details.dl summary{cursor:pointer;font-weight:900;font-size:16px;list-style:none;display:flex;align-items:baseline;gap:10px;min-height:36px}
 details.dl summary::before{content:'▸';color:var(--red);transition:transform .15s}details.dl[open] summary::before{transform:rotate(90deg)}
 .mq{display:flex;gap:8px;flex-wrap:wrap}
+.fsb{position:absolute;right:10px;top:10px;z-index:4;font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(rgba(255,255,255,.9),rgba(30,28,24,.9));color:var(--ink);cursor:pointer}
+.fsb:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+.tools{right:120px}
+.stage:fullscreen{height:100vh;height:100dvh;border-radius:0;border:0}
+.stage.fs{position:fixed;inset:0;z-index:100;height:auto;min-height:0;border-radius:0;border:0}
+body.fsl{overflow:hidden}
 @media(max-width:520px){.stage .pick{max-width:calc(100% - 20px);bottom:54px;padding:5px 10px}.stage .ts{display:none}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;max-height:min(74vh,760px);overflow:auto}
 @media(max-width:880px){.panel{max-height:none}}
@@ -100,7 +106,7 @@ footer a{color:inherit}
 <button class="btn" id="furi">ふりがな：あり</button></div></div>
 <nav role="tablist"><button role="tab" data-v="look" aria-selected="true">3Dで覚える</button><button role="tab" data-v="quiz">一問一答</button><button role="tab" data-v="mus">筋の起始・停止</button><button role="tab" data-v="list">語句一覧</button></nav></header>
 <main><div class="stage" id="stage"><div class="load" id="load">3Dモデルを読み込んでいます…</div><svg id="arrowsvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#b3121b"/></marker></defs><g id="arrows"></g></svg><div id="labels"></div>
-<div class="tools" id="tools"></div><div class="pick" id="pick"></div><div class="views" id="views"></div></div>
+<div class="tools" id="tools"></div><button class="fsb" id="fsb" aria-label="全画面で表示">⛶ 全画面</button><div class="pick" id="pick"></div><div class="views" id="views"></div></div>
 <aside class="panel" id="panel"></aside></main>
 <footer>3Dモデル：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International（<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">ライセンス</a>）。ピンの位置と色をつけた範囲（部位・筋の付着部）は、図譜と照らして置いたおおよその位置です。ずれているときは「ピンを動かす」で直せます（この端末に保存）。試験に出る語句は各回の「実習の手引き」の太字から選んでいます。</footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -271,7 +277,7 @@ function place(){const w=stage.clientWidth,h=stage.clientHeight,els=labels.child
     if(off||(back&&st.view!=='quiz'&&!open['f'+t.id])){el.style.display='none';continue;}
     el.style.display='';el.classList.toggle('far',back);
     S[x<cx?0:1].push({el,t,x,y,back,wid:el.offsetWidth,hei:el.offsetHeight,d:cam.position.distanceTo(t.v)});}
-  const top=60,bot=h-52;let svg='';
+  const top=Math.max(60,tools.offsetHeight+18),bot=h-52;let svg='';
   {const hh=(S[0][0]||S[1][0]||{hei:30}).hei+3,cap=Math.max(1,Math.floor((bot-top)/hh));
    for(const [f,g] of [[0,1],[1,0]])while(S[f].length>cap&&S[g].length<cap){S[f].sort((p,q)=>Math.abs(q.x-cx)-Math.abs(p.x-cx));S[g].push(S[f].pop());}}
   S.forEach((arr,side)=>{const left=side===0;
@@ -306,6 +312,17 @@ function termCard(t){const hid=isHidden(t);const s=t.s?esc(t.s).replace(new RegE
   $('#pick').innerHTML=`<div class="tc"><span class="tb">${esc(boneJa(t.b))}</span> <span class="k${hid?' hid':''}" data-tt="${t.id}" role="button" tabindex="0">${furi(t.t,t.r)}</span>${t.rg?'<span class="tr">赤い色＝この部位の範囲</span>':''}</div>${s?`<div class="ts">${s}</div>`:''}`;}
 function showPick(){const b=selB&&meta.bones.find(x=>x.id===selB);$('#pick').innerHTML=b?`<span class="k${st.hide&&!open['b'+b.id]?' hid':''}" data-b="${b.id}" role="button" tabindex="0">${furi(b.ja,b.r)}</span> <span style="color:var(--mute);font-size:13px">${esc(b.en)}</span>`:'';}
 $('#pick').onclick=e=>{const tt=e.target.closest('[data-tt]');if(tt){const t=terms()[+tt.dataset.tt];open[t.id]=!open[t.id];buildPins();termCard(t);return;}const k=e.target.closest('[data-b]');if(!k)return;open['b'+k.dataset.b]=!open['b'+k.dataset.b];showPick();};
+// ---------- 全画面（使えないブラウザでは画面いっぱいに広げる）
+const fsb=$('#fsb');let fsCss=false;
+const isFs=()=>document.fullscreenElement===stage||document.webkitFullscreenElement===stage||fsCss;
+function fsUpd(){const on=isFs();fsb.textContent=on?'✕ 全画面を終了':'⛶ 全画面';fsb.setAttribute('aria-label',on?'全画面を終了':'全画面で表示');setTimeout(resize,60);}
+function setCss(on){fsCss=on;stage.classList.toggle('fs',on);document.body.classList.toggle('fsl',on);fsUpd();}
+fsb.onclick=async()=>{if(isFs()){if(fsCss)setCss(false);else(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+  const rq=stage.requestFullscreen||stage.webkitRequestFullscreen;
+  if(rq){try{await rq.call(stage);return;}catch(e){}}
+  setCss(true);};
+document.addEventListener('fullscreenchange',fsUpd);document.addEventListener('webkitfullscreenchange',fsUpd);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fsCss)setCss(false);});
 // ---------- loop
 let lastMove=0;ctl.addEventListener('change',()=>{lastMove=performance.now();});
 function loop(now){requestAnimationFrame(loop);
