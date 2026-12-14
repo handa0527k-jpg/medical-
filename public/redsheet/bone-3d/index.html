@@ -28,7 +28,8 @@ main{max-width:1400px;margin:auto;padding:14px max(12px,3vw) 28px;display:grid;g
 @media(max-width:880px){.stage{height:62vh}}
 .stage canvas{display:block;width:100%;height:100%}
 #labels{position:absolute;inset:0;pointer-events:none}
-.lb{position:absolute;transform:translate(-50%,-100%);margin-top:-9px;pointer-events:auto;cursor:pointer;font-size:13px;font-weight:700;line-height:1.15;white-space:nowrap;padding:2px 6px;border-radius:6px;background:light-dark(rgba(255,255,255,.92),rgba(30,28,24,.9));color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#arrows line{stroke:var(--deep);stroke-width:1.3;marker-end:url(#ah)}
+.lb{position:absolute;pointer-events:auto;cursor:pointer;font-size:13px;font-weight:700;line-height:1.15;white-space:nowrap;padding:2px 6px;border-radius:6px;background:light-dark(rgba(255,255,255,.92),rgba(30,28,24,.9));color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .lb.hid{background:var(--red);color:transparent!important;min-width:48px}
 .lb.hid rt{color:transparent}
 .lb.far{opacity:.35}
@@ -79,7 +80,7 @@ footer a{color:inherit}
 <div class="hbtn"><select id="unit" aria-label="単元"><option value="lower">下肢の骨</option><option value="upper">上肢の骨</option><option value="skull">頭蓋骨</option></select>
 <button class="btn" id="furi">ふりがな：あり</button></div></div>
 <nav role="tablist"><button role="tab" data-v="look" aria-selected="true">3Dで覚える</button><button role="tab" data-v="quiz">一問一答</button><button role="tab" data-v="mus">筋の起始・停止</button><button role="tab" data-v="list">語句一覧</button></nav></header>
-<main><div class="stage" id="stage"><div class="load" id="load">3Dモデルを読み込んでいます…</div><div id="labels"></div>
+<main><div class="stage" id="stage"><div class="load" id="load">3Dモデルを読み込んでいます…</div><svg id="arrowsvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#b3121b"/></marker></defs><g id="arrows"></g></svg><div id="labels"></div>
 <div class="tools" id="tools"></div><div class="pick" id="pick"></div><div class="views" id="views"></div></div>
 <aside class="panel" id="panel"></aside></main>
 <footer>3Dモデル：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International（<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">ライセンス</a>）。ピンの位置は図譜と照らして手作業で置いたおおよその位置です。ずれているときは「ピンを動かす」で直せます（この端末に保存）。試験に出る語句は各回の「実習の手引き」の太字から選んでいます。</footer>
@@ -97,7 +98,7 @@ const UNITS={lower:{name:'下肢の骨',sub:'骨学実習 第3回',groups:[['骨
 const st={unit:LS.get('unit','lower'),view:'look',furi:LS.get('furi',true),hide:true,grp:-1,clip:false,move:false,all:true};
 let TERMS,meta,bones={},open={},prog={},moved={},Q=null,mus=null,selB=null,fly=null;
 // ---------- three
-const stage=$('#stage'),labels=$('#labels');
+const stage=$('#stage'),labels=$('#labels'),arrows=$('#arrows');
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;stage.prepend(R.domElement);
 const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(32,1,.01,50);cam.position.set(0,0,4);
 scene.add(new THREE.HemisphereLight(0xffffff,0x6b6258,1.15));const key=new THREE.DirectionalLight(0xffffff,2.1);cam.add(key);key.position.set(1.2,1.8,.5);const fill=new THREE.DirectionalLight(0xffffff,.5);cam.add(fill);fill.position.set(-1.5,-.5,1);scene.add(cam);
@@ -124,6 +125,7 @@ async function loadUnit(u){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(f.slice(),1));g.computeVertexNormals();g.computeBoundingSphere();
     const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:BONE,roughness:.78,metalness:0,clippingPlanes:[CLIP],side:THREE.DoubleSide}));m.userData=b;bones[b.id]=m;scene.add(m);}
   $('#load').style.display='none';
+  sampleBones();
   const T=TERMS[u].terms;moved=LS.get('moved:'+u,{});prog=LS.get('prog:'+u,{});open={};
   T.forEach((t,i)=>{t.id=i;if(t.k==='p'){const mv=moved[t.t+'@'+t.b];t.v=new THREE.Vector3(...(mv||t.p));t.n=normalAt(t.b,t.v);}});
   st.grp=-1;selB=null;Q=null;mus=null;applyGroup(true);render();
@@ -168,16 +170,36 @@ const v3=new THREE.Vector3(),rc=new THREE.Raycaster();let occT=0;
 function occl(){const vis=Object.values(bones).filter(b=>b.visible);const pos=cam.position;
   for(const m of pins.children){const t=m.userData.t;const dir=t.v.clone().sub(pos);const d=dir.length();rc.set(pos,dir.normalize());rc.far=d-.006;
     const hit=rc.intersectObjects(vis,false).find(h=>h.point.y<CLIP.constant);t.occ=!!hit;}}
-function place(){const w=stage.clientWidth,h=stage.clientHeight;const boxes=[];const els=labels.children;
+let samp={};
+function sampleBones(){samp={};for(const k in bones){const P=bones[k].geometry.attributes.position;const step=Math.max(1,Math.floor(P.count/700));const a=[];for(let i=0;i<P.count;i+=step)a.push(P.getX(i),P.getY(i),P.getZ(i));samp[k]=new Float32Array(a);}}
+const BIN=14;
+function place(){const w=stage.clientWidth,h=stage.clientHeight,els=labels.children;
+  const nb=Math.ceil(h/BIN)+1,mn=new Float32Array(nb).fill(1e9),mx=new Float32Array(nb).fill(-1e9);let gmn=1e9,gmx=-1e9;
+  for(const k in bones){if(!bones[k].visible||!samp[k])continue;const a=samp[k];
+    for(let i=0;i<a.length;i+=3){if(a[i+1]>=CLIP.constant)continue;v3.set(a[i],a[i+1],a[i+2]).project(cam);if(v3.z>1)continue;
+      const x=(v3.x+1)/2*w,y=(1-v3.y)/2*h,b=Math.floor(y/BIN);if(b<0||b>=nb)continue;if(x<mn[b])mn[b]=x;if(x>mx[b])mx[b]=x;if(x<gmn)gmn=x;if(x>gmx)gmx=x;}}
+  const cx=gmn<gmx?(gmn+gmx)/2:w/2;const S=[[],[]];
   for(let i=0;i<els.length;i++){const el=els[i];const t=shown[i];if(!t)continue;v3.copy(t.v).project(cam);
-    const x=(v3.x+1)/2*w,y=(1-v3.y)/2*h;const off=v3.z>1||x<-20||x>w+20||y<0||y>h+30;
-    if(off){el.style.display='none';continue;}
+    const x=(v3.x+1)/2*w,y=(1-v3.y)/2*h;const off=v3.z>1||x<0||x>w||y<0||y>h;
     const facing=t.n.dot(cam.position.clone().sub(t.v).normalize());const back=t.occ||(facing<-.15&&st.view!=='quiz');
-    if(back&&st.view==='look'&&!open['f'+t.id]){el.style.display='none';continue;}el.style.display='';el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('far',back);
-    // greedy overlap avoidance (keep pins for quiz/mus always)
-    const bw=el.offsetWidth||60,bh=el.offsetHeight||20;const r=[x-bw/2,y-bh-9,x+bw/2,y-9];
-    if(st.view==='look'&&boxes.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1])&&!open['f'+t.id]){el.style.display='none';continue;}
-    if(!back)boxes.push(r);}
+    if(off||(back&&st.view!=='quiz'&&!open['f'+t.id])){el.style.display='none';continue;}
+    el.style.display='';el.classList.toggle('far',back);
+    S[x<cx?0:1].push({el,t,x,y,back,wid:el.offsetWidth,hei:el.offsetHeight,d:cam.position.distanceTo(t.v)});}
+  const top=60,bot=h-52;let svg='';
+  {const hh=(S[0][0]||S[1][0]||{hei:30}).hei+3,cap=Math.max(1,Math.floor((bot-top)/hh));
+   for(const [f,g] of [[0,1],[1,0]])while(S[f].length>cap&&S[g].length<cap){S[f].sort((p,q)=>Math.abs(q.x-cx)-Math.abs(p.x-cx));S[g].push(S[f].pop());}}
+  S.forEach((arr,side)=>{const left=side===0;
+    if(arr.length){const hh=arr[0].hei+3,cap=Math.max(1,Math.floor((bot-top)/hh));
+      if(arr.length>cap){arr.sort((a,b)=>(open['f'+b.t.id]?1:0)-(open['f'+a.t.id]?1:0)||a.d-b.d);arr.splice(cap).forEach(o=>o.el.style.display='none');}}
+    arr.sort((a,b)=>a.y-b.y);let prev=top;for(const o of arr){o.ly=Math.max(o.y-o.hei/2,prev);prev=o.ly+o.hei+3;}
+    let lim=bot;for(let k=arr.length-1;k>=0;k--){const o=arr[k];if(o.ly+o.hei>lim)o.ly=lim-o.hei;lim=o.ly-3;}
+    for(const o of arr){const y0=Math.min(o.ly,o.y),y1=Math.max(o.ly+o.hei,o.y);let e=o.x;
+      for(let b=Math.max(0,Math.floor(y0/BIN));b<=Math.min(nb-1,Math.floor(y1/BIN));b++)e=left?Math.min(e,mn[b]):Math.max(e,mx[b]);
+      o.lx=left?Math.max(4,e-18-o.wid):Math.min(w-4-o.wid,e+18);
+      o.el.style.left=o.lx+'px';o.el.style.top=o.ly+'px';
+      const ax=left?o.lx+o.wid:o.lx,ay=o.ly+o.hei/2;
+      svg+=`<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${o.x.toFixed(1)}" y2="${o.y.toFixed(1)}"${o.back?' opacity=".35"':''}/>`;}});
+  arrows.innerHTML=svg;
 }
 labels.addEventListener('click',e=>{const el=e.target.closest('.lb');if(!el)return;const t=terms()[+el.dataset.t];
   if(st.view==='quiz'){reveal();return;}
