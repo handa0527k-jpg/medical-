@@ -191,7 +191,9 @@ R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;
 scene.add(new THREE.HemisphereLight(0xfff6e8,0x5a4f42,.75));const key=new THREE.DirectionalLight(0xfff3e0,2.3);cam.add(key);key.position.set(1.2,1.8,.5);const fill=new THREE.DirectionalLight(0xffffff,.5);cam.add(fill);fill.position.set(-1.5,-.5,1);scene.add(cam);
 const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.rotateSpeed=.8;ctl.minDistance=.08;ctl.maxDistance=8;
 const CLIP=new THREE.Plane(new THREE.Vector3(0,-1,0),99);
-const BONE=0xeadcc0,SEL=0xf2b48c,DIM=0xcfc8bb;const US={uS:{value:100}};
+const BONE=0xeadcc0,SEL=0xf2b48c,SEL2=0x8fb6e8,DIM=0xcfc8bb;
+// 関節の問題：関節をはさむ2つの側を色分けする（ids の何番目から遠位側か）
+const JSIDE={'距腿関節':2,'ショパール関節':2,'リスフラン関節':4,'橈骨手根関節':1,'手根中央関節':3,'手根中手関節':4,'中手指節関節':5,'指節間関節':5};const US={uS:{value:100}};
 const pinG=new THREE.SphereGeometry(1,16,12),pinM=new THREE.MeshBasicMaterial({color:0xe0262f}),pinQ=new THREE.MeshBasicMaterial({color:0xffd400}),pinO=new THREE.MeshBasicMaterial({color:0x1d6fe0});
 const lineM=new THREE.MeshBasicMaterial({color:0x8a3a8a,transparent:true,opacity:.38,depthTest:false});const pins=new THREE.Group();scene.add(pins);const lines=new THREE.Group();scene.add(lines);
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
@@ -287,14 +289,16 @@ const visIds=()=>st.grp<0?Object.keys(bones):UNITS[st.unit].groups[st.grp][1].sp
 // ---------- scene state
 function applyGroup(reframe){
   const ids=new Set(visIds());const sk=st.unit==='skull';
-  const xq=st.view==='quiz'&&Q&&Q.mode==='exam'?Q:null;
-  for(const k in bones){const on=xq&&xq.iso?xq.iso.includes(k):xq&&xq.ctx?xq.ctx.includes(k):ids.has(k)&&!(xq&&xq.hide.includes(k));bones[k].visible=on;bones[k].scale.x=xq&&xq.mirror&&on?-1:1;}
+  const xq=st.view==='quiz'&&Q&&Q.mode==='exam'?Q:null,jq=st.view==='quiz'&&Q&&Q.mode!=='exam'&&Q.t&&Q.t.k==='j'?Q.t:null;
+  for(const k in bones){const on=xq&&xq.iso?xq.iso.includes(k):xq&&xq.ctx?xq.ctx.includes(k):(ids.has(k)||!!(jq&&jq.ids.includes(k)))&&!(xq&&xq.hide.includes(k));bones[k].visible=on;bones[k].scale.x=xq&&xq.mirror&&on?-1:1;}
   star.visible=!!(xq&&xq.star);if(star.visible)star.position.copy(xq.star);
   CLIP.constant=99;
   if((st.clip||xq&&xq.clip)&&sk){const bx=new THREE.Box3();['front','parR','parL','occ'].forEach(k=>bx.expandByObject(bones[k]));CLIP.constant=bx.min.y+(bx.max.y-bx.min.y)*.5;}
   paint();buildPins();if(reframe)frame([...ids]);
 }
-function paint(){const qIds=st.view==='quiz'&&Q&&Q.t&&Q.t.k!=='p'&&Q.mode!=='exam'?new Set(Q.t.ids):null;for(const k in bones){const m=bones[k].material;m.color.set(qIds?(qIds.has(k)?SEL:DIM):(selB===k?SEL:BONE));}}
+function paint(){const qt=st.view==='quiz'&&Q&&Q.t&&Q.t.k!=='p'&&Q.mode!=='exam'?Q.t:null,qIds=qt?new Set(qt.ids):null;
+  const sB=qt&&qt.k==='j'?new Set(qt.ids.slice(JSIDE[qt.t]||1)):null;
+  for(const k in bones){const m=bones[k].material;m.color.set(qIds?(qIds.has(k)?(sB&&sB.has(k)?SEL2:SEL):DIM):(selB===k?SEL:BONE));}}
 function frame(ids,dir){const bx=new THREE.Box3();ids.forEach(i=>bones[i]&&bx.expandByObject(bones[i]));if(bx.isEmpty())return;const c=bx.getCenter(new THREE.Vector3()),r=bx.getSize(new THREE.Vector3()).length()/2;
   const d=(dir||new THREE.Vector3(0,0,1)).clone().normalize();const vf=THREE.MathUtils.degToRad(cam.fov/2),hf=Math.atan(Math.tan(vf)*cam.aspect);const dist=r/Math.sin(Math.min(vf,hf))*1.04;
   flyTo(c,c.clone().addScaledVector(d,dist));}
@@ -544,7 +548,7 @@ function quizPanel(grpChips){
   const head=QS?`<div class="qp"><span>第 ${QS.n+(Q.shown?0:1)} / ${QS.total} 問</span><span>${Q.mode==='exam'?'得点 '+xScore()[0]+' / '+xScore()[1]:'正解 '+QS.score}</span></div><div class="bar"><i style="width:${(QS.n/QS.total)*100}%"></i></div>`:'';
   let body='';
   if(Q.mode==='card'){const t=Q.t;const P=pool();const done=P.filter(x=>prog[tkey(x)]===2).length,weak=P.filter(x=>prog[tkey(x)]===1).length;
-    const what=t.k==='p'?'点滅している黄色いピンの部位名は？':t.k==='j'?'色のついた骨どうしがつくる関節（結合）の名前は？':'色のついた骨の名前は？';const sent=qSent(t,Q.shown);
+    const what=t.k==='p'?'点滅している黄色いピンの部位名は？':t.k==='j'?'<b style="color:#d9773a">橙</b>と<b style="color:#3a78c8">青</b>の骨がつくる関節（結合）の名前は？':'色のついた骨の名前は？';const sent=qSent(t,Q.shown);
     body=`<div class="stat">範囲 ${P.length}問　覚えた ${done}　苦手 ${weak}</div>
      <p class="q">${what}${t.k==='p'?`<br><span class="qs">（${esc(boneJa(t.b))}）</span>`:''}</p>
      <div class="ans" aria-live="polite">${Q.shown?furi(t.t,t.r):''}</div>
@@ -553,7 +557,7 @@ function quizPanel(grpChips){
      <p class="hint">自分で答えを確かめて「覚えた／もう一度」を押します。苦手にした語句ほどよく出ます。</p>`;}
   else if(Q.mode==='exam')body=xPanel(head);
   else{let what='',after='';
-    if(Q.mode==='name'){const t=Q.t;what=t.k==='p'?`点滅している黄色いピン（赤い範囲）の部位名は？<br><span class="qs">（${esc(boneJa(t.b))}）</span>`:t.k==='j'?'色のついた骨どうしがつくる関節（結合）は？':'色のついた骨の名前は？';
+    if(Q.mode==='name'){const t=Q.t;what=t.k==='p'?`点滅している黄色いピン（赤い範囲）の部位名は？<br><span class="qs">（${esc(boneJa(t.b))}）</span>`:t.k==='j'?'<b style="color:#d9773a">橙</b>と<b style="color:#3a78c8">青</b>の骨がつくる関節（結合）は？':'色のついた骨の名前は？';
       if(Q.shown){const s=qSent(t,true);after=s?`<p class="hint" style="line-height:2">手引き：${s}</p>`:'';}}
     if(Q.mode==='find'){const t=Q.t;what=`<span class="qt">${furi(t.t,t.r)}</span> はどこ？<br><span class="qs">（${esc(boneJa(t.b))}）3Dの骨の上をタップ。回して探せます。</span>`;
       if(Q.shown){const s=qSent(t,true);after=`<p class="fb ${Q.ok?'ok':'ng'}" aria-live="polite">${Q.ok?'正解！ その位置です。':'ちがいます。黄色いピンと赤い範囲が正しい位置です。'}${Q.ok?'':'（灰色の点があなたのタップ）'}</p>${s?`<p class="hint" style="line-height:2">手引き：${s}</p>`:''}`;}}
