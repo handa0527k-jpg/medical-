@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 header{background:var(--red);color:#fff}
 .hd{max-width:1400px;margin:auto;padding:14px max(16px,3vw) 0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between}
-h1{margin:0;font-size:clamp(26px,4.4vw,44px);line-height:1.05;font-weight:900}
+h1{margin:0;font-size:clamp(24px,3.4vw,36px);line-height:1.05;font-weight:900;letter-spacing:.01em}
 .sub{font-size:14px;opacity:.92;font-weight:700;margin-bottom:4px}
 .hbtn{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 select,.btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;border-radius:10px;padding:6px 14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -25,7 +25,7 @@ nav button{flex:none}@media(max-width:520px){nav button{font-size:14px;padding:1
 main{max-width:1400px;margin:auto;padding:14px max(12px,3vw) 28px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px}
 @media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
 .stage{position:relative;background:radial-gradient(ellipse at 50% 40%,light-dark(#fbfaf7,#26231e),var(--stage));border-radius:16px;overflow:hidden;height:min(74vh,760px);min-height:380px;touch-action:none;border:1px solid var(--line)}
-@media(max-width:880px){.stage{height:68vh}}
+@media(max-width:880px){.stage{height:68vh}body[data-view=quiz] .stage{height:50vh;min-height:300px}}
 @media(max-width:520px){.hd{padding-top:10px}.sub{font-size:12px}h1{font-size:24px}select,.btn{min-height:40px;font-size:14px}.tools .btn{min-height:36px;font-size:13px;padding:3px 10px}}
 .stage canvas{display:block;width:100%;height:100%}
 #labels{position:absolute;inset:0;pointer-events:none}
@@ -51,12 +51,48 @@ details.dl{border-top:1px solid var(--line);padding-top:8px}
 details.dl summary{cursor:pointer;font-weight:900;font-size:16px;list-style:none;display:flex;align-items:baseline;gap:10px;min-height:36px}
 details.dl summary::before{content:'▸';color:var(--red);transition:transform .15s}details.dl[open] summary::before{transform:rotate(90deg)}
 .mq{display:flex;gap:8px;flex-wrap:wrap}
+.coach{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,18,15,.72);color:#fff;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;pointer-events:none;transition:opacity .5s;z-index:3}.coach.off{opacity:0}
 .fsb{position:absolute;right:10px;top:10px;z-index:4;font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(rgba(255,255,255,.9),rgba(30,28,24,.9));color:var(--ink);cursor:pointer}
 .fsb:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
 .tools{right:120px}
 .stage:fullscreen{height:100vh;height:100dvh;border-radius:0;border:0}
 .stage.fs{position:fixed;inset:0;z-index:100;height:auto;min-height:0;border-radius:0;border:0}
 body.fsl{overflow:hidden}
+.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;color:var(--mute);line-height:1.5}
+.how li{display:contents}.how b{color:var(--ink);font-weight:700;white-space:nowrap}
+.pg{display:flex;flex-direction:column;gap:4px}
+.search{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;width:100%}
+.search:focus-visible{outline:3px solid #2b6cff;outline-offset:1px}
+.seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:light-dark(#efebe4,#2a2722);flex-wrap:wrap}
+.seg button{flex:1 1 auto;font:inherit;font-size:14px;font-weight:700;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer;padding:4px 10px;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg button:focus-visible,.ch:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+.qp{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mute)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .3s}
+.q .qt{font-size:22px;font-weight:900;color:var(--red)}.q .qs{font-size:13px;color:var(--mute)}.q{font-weight:700}
+.cb{color:#1d6fe0}.cr{color:var(--red)}
+.chs{display:grid;grid-template-columns:1fr;gap:8px}
+.ch{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;font-size:16px;font-weight:700;min-height:52px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;line-height:1.5;transition:background .15s,border-color .15s}
+.ch:hover{border-color:var(--red)}
+.ch .no{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;background:var(--line);color:var(--mute)}
+.ch .cl{flex:1}.ch .mk{font-size:18px;font-weight:900}
+.ch.ok{border-color:#1f9d55;background:light-dark(#e7f6ec,#163322)}.ch.ok .mk{color:#1f9d55}.ch.ok .no{background:#1f9d55;color:#fff}
+.ch.ng{border-color:var(--red);background:var(--soft)}.ch.ng .mk{color:var(--red)}.ch.ng .no{background:var(--red);color:#fff}
+.ch.dim{opacity:.55}.ch[aria-disabled=true]{cursor:default}
+.fb{margin:0;font-weight:900;font-size:16px}.fb.ok{color:#1f9d55}.fb.ng{color:var(--red)}
+.ms{display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.6;padding:10px 12px;border-radius:12px;background:light-dark(#f7f4ef,#24221e)}
+.ms .mt{margin-right:8px}
+.kb{font-size:11px;font-weight:700;opacity:.75;border:1px solid currentColor;border-radius:5px;padding:0 4px;margin-left:6px}
+@media(hover:none){.kb{display:none}}
+.res{text-align:center;display:flex;flex-direction:column;gap:6px;padding:14px 0 4px}
+.res .sc{font-size:20px;font-weight:700;color:var(--mute)}.res .sc b{font-size:56px;color:var(--red);font-weight:900;line-height:1}
+.res .msg{font-weight:900;font-size:18px}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.wl li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:var(--soft);font-weight:700}
+.wl li span{font-size:12px;color:var(--mute);font-weight:700}
+.stage .panel.ov{position:absolute;left:10px;bottom:56px;width:min(440px,calc(100% - 20px));max-height:52%;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:12px;gap:8px}
+.stage .panel.ov h2,.stage .panel.ov .hint,.stage .panel.ov .chips{display:none}
+.stage .panel.ov .ch{min-height:44px;font-size:15px}
 @media(max-width:520px){.stage .pick{max-width:calc(100% - 20px);bottom:54px;padding:5px 10px}.stage .ts{display:none}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;max-height:min(74vh,760px);overflow:auto}
 @media(max-width:880px){.panel{max-height:none}}
@@ -104,9 +140,9 @@ footer a{color:inherit}
 <header><div class="hd"><div><div class="sub" id="sub">骨学実習 試験対策</div><h1>骨学 3D 赤シート</h1></div>
 <div class="hbtn"><select id="unit" aria-label="単元"><option value="lower">下肢の骨</option><option value="upper">上肢の骨</option><option value="skull">頭蓋骨</option></select>
 <button class="btn" id="furi">ふりがな：あり</button></div></div>
-<nav role="tablist"><button role="tab" data-v="look" aria-selected="true">3Dで覚える</button><button role="tab" data-v="quiz">一問一答</button><button role="tab" data-v="mus">筋の起始・停止</button><button role="tab" data-v="list">語句一覧</button></nav></header>
+<nav role="tablist"><button role="tab" data-v="look" aria-selected="true">3Dで覚える</button><button role="tab" data-v="quiz">クイズ</button><button role="tab" data-v="mus">筋の起始・停止</button><button role="tab" data-v="list">語句一覧</button></nav></header>
 <main><div class="stage" id="stage"><div class="load" id="load">3Dモデルを読み込んでいます…</div><svg id="arrowsvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#b3121b"/></marker></defs><g id="arrows"></g></svg><div id="labels"></div>
-<div class="tools" id="tools"></div><button class="fsb" id="fsb" aria-label="全画面で表示">⛶ 全画面</button><div class="pick" id="pick"></div><div class="views" id="views"></div></div>
+<div class="tools" id="tools"></div><button class="fsb" id="fsb" aria-label="全画面で表示">⛶ 全画面</button><div class="coach" id="coach" aria-hidden="true">ドラッグで回す・ピンチで拡大</div><div class="pick" id="pick"></div><div class="views" id="views"></div></div>
 <aside class="panel" id="panel"></aside></main>
 <footer>3Dモデル：BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International（<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">ライセンス</a>）。ピンの位置と色をつけた範囲（部位・筋の付着部）は、図譜と照らして置いたおおよその位置です。ずれているときは「ピンを動かす」で直せます（この端末に保存）。試験に出る語句は各回の「実習の手引き」の太字から選んでいます。</footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -121,7 +157,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('b3d:'+k);return v?JSON.pars
 const UNITS={lower:{name:'下肢の骨',sub:'骨学実習 第3回',groups:[['骨盤','hipR hipL sacrum'],['寛骨','hipR'],['大腿骨','femur'],['脛骨・腓骨','tibia fibula'],['膝蓋骨','patella'],['足の骨','talus calc navic cuboid cunM cunI cunL mt1 mt2 mt3 mt4 mt5 tp1 tp2 tp3 tp4 tp5 tm2 tm3 tm4 tm5 td1 td2 td3 td4 td5']]},
  upper:{name:'上肢の骨',sub:'骨学実習 第2回',groups:[['鎖骨','clav'],['肩甲骨','scap'],['上腕骨','hum'],['橈骨・尺骨','rad uln'],['手の骨','scaph lun triq pisi trpm trpd capi ham mc1 mc2 mc3 mc4 mc5 fp1 fp2 fp3 fp4 fp5 fm2 fm3 fm4 fm5 fd1 fd2 fd3 fd4 fd5']]},
  skull:{name:'頭蓋骨',sub:'骨学実習 第4回',groups:[['頭蓋','front parR parL occ tempR tempL sphen ethm maxR maxL nasR nasL zygR zygL lacR lacL palR palL concR concL vomer'],['下顎骨','mand'],['前頭骨','front'],['頭頂骨','parR parL'],['後頭骨','occ'],['側頭骨','tempR tempL'],['蝶形骨','sphen'],['篩骨','ethm'],['上顎骨','maxR maxL'],['顔面の小さな骨','nasR nasL zygR zygL lacR lacL palR palL concR concL vomer']]}};
-const st={disp:LS.get('disp','all'),listOpen:matchMedia('(min-width:881px)').matches||!!LS.get('move',0),unit:LS.get('unit','lower'),view:'look',furi:LS.get('furi',true),hide:true,grp:-1,clip:false,move:false,all:true};
+const st={qm:LS.get('qm','name'),disp:LS.get('disp','all'),listOpen:matchMedia('(min-width:881px)').matches||!!LS.get('move',0),unit:LS.get('unit','lower'),view:'look',furi:LS.get('furi',true),hide:true,grp:-1,clip:false,move:false,all:true};
 let TERMS,meta,bones={},open={},prog={},moved={},Q=null,mus=null,selB=null,fly=null;
 // ---------- three
 const stage=$('#stage'),labels=$('#labels'),arrows=$('#arrows');
@@ -181,7 +217,8 @@ function setRegions(list){
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));rgG.add(new THREE.Mesh(g,rgFill[c]));}}
   rgG.children.forEach(m=>{m.raycast=()=>{};});}
 function regionFocus(){const ids=new Set(visIds());let L=[];
-  if(st.view==='quiz'){if(Q&&Q.t.k==='p')L=[[Q.t,1]];}
+  if(st.view==='quiz'&&Q){if(Q.mode==='mus'){if(Q.sub==='which'||Q.shown)L=buildMP(Q.M).map(t=>[t,t.k==='o'?2:1]);}
+    else if(Q.t.k==='p'&&(Q.mode!=='find'||Q.shown))L=[[Q.t,1]];}
   else if(st.view==='mus'){if(mus)L=mus._P.map(t=>[t,t.k==='o'?2:1]);}
   else if(hlT&&hlT.k==='p'&&ids.has(hlT.b))L=[[hlT,1]];
   if(st.disp==='none'&&st.view!=='quiz')L=[];
@@ -207,7 +244,7 @@ async function loadUnit(u){
   sampleBones();
   const T=TERMS[u].terms;moved=LS.get('moved:'+u,{});prog=LS.get('prog:'+u,{});open={};
   T.forEach((t,i)=>{t.id=i;if(t.k==='p'){const mv=moved[t.t+'@'+t.b];t.v=new THREE.Vector3(...(mv||t.p));t.n=normalAt(t.b,t.v);}});
-  st.grp=-1;selB=null;Q=null;mus=null;hlT=null;applyGroup(true);render();
+  st.grp=-1;selB=null;Q=null;QS=null;tapG.clear();mus=null;hlT=null;applyGroup(true);render();
 }
 // くぼみの陰影：位置を何回もならした面より奥にある頂点ほど暗くする（mm 単位）
 function cavity(P,I,N,s){const n=P.length/3;const deg=new Float32Array(n);const E=[];
@@ -231,33 +268,34 @@ function applyGroup(reframe){
   if(st.clip&&sk){const bx=new THREE.Box3();['front','parR','parL','occ'].forEach(k=>bx.expandByObject(bones[k]));CLIP.constant=bx.min.y+(bx.max.y-bx.min.y)*.5;}
   paint();buildPins();if(reframe)frame([...ids]);
 }
-function paint(){const qIds=Q&&Q.t.k!=='p'?new Set(Q.t.ids):null;for(const k in bones){const m=bones[k].material;m.color.set(qIds?(qIds.has(k)?SEL:DIM):(selB===k?SEL:BONE));}}
+function paint(){const qIds=st.view==='quiz'&&Q&&Q.t&&Q.t.k!=='p'?new Set(Q.t.ids):null;for(const k in bones){const m=bones[k].material;m.color.set(qIds?(qIds.has(k)?SEL:DIM):(selB===k?SEL:BONE));}}
 function frame(ids,dir){const bx=new THREE.Box3();ids.forEach(i=>bones[i]&&bx.expandByObject(bones[i]));if(bx.isEmpty())return;const c=bx.getCenter(new THREE.Vector3()),r=bx.getSize(new THREE.Vector3()).length()/2;
   const d=(dir||new THREE.Vector3(0,0,1)).clone().normalize();const vf=THREE.MathUtils.degToRad(cam.fov/2),hf=Math.atan(Math.tan(vf)*cam.aspect);const dist=r/Math.sin(Math.min(vf,hf))*1.04;
   flyTo(c,c.clone().addScaledVector(d,dist));}
 function flyTo(target,pos){fly={t0:performance.now(),a:ctl.target.clone(),b:target.clone(),p:cam.position.clone(),q:pos.clone()};}
-if(location.search.includes('dbg'))window.B3D={flyTo,THREE,cam,ctl};
+if(location.search.includes('dbg'))window.B3D={flyTo,THREE,cam,ctl,getQ:()=>Q,stage:()=>stage};
 const VIEWS=[['前','0,0,1'],['後','0,0,-1'],['右','-1,0,0'],['左','1,0,0'],['上','0,1,0.001'],['下','0,-1,0.001']];
 $('#views').innerHTML=VIEWS.map(([n,v])=>`<button data-vw="${v}" aria-label="${n}から見る">${n}</button>`).join('');
 $('#views').onclick=e=>{const b=e.target.closest('[data-vw]');if(!b)return;const d=new THREE.Vector3(...b.dataset.vw.split(',').map(Number));const dist=cam.position.distanceTo(ctl.target);flyTo(ctl.target,ctl.target.clone().addScaledVector(d.normalize(),dist));};
 // ---------- pins & labels
 let shown=[];
 function pinList(full){const ids=new Set(visIds());let T=terms().filter(t=>t.k==='p'&&ids.has(t.b));
-  if(st.view==='quiz'&&Q)T=Q.t.k==='p'?[Q.t]:[];
+  if(st.view==='quiz'){if(!Q)return[];if(Q.mode==='mus')return Q.shown?buildMP(Q.M).filter(t=>t.v&&ids.has(t.b)):[];
+    T=Q.t.k==='p'&&(Q.mode!=='find'||Q.shown)?[Q.t]:[];}
   if(st.view==='mus'){if(!mus)return[];T=mus._P.filter(t=>t.v&&ids.has(t.b));}
   if(st.view==='look'&&!st.move&&!full){if(st.disp==='none'||st.disp==='color')T=[];else if(st.disp==='one')T=hlT&&T.includes(hlT)?[hlT]:[];}
   if(st.view==='mus'&&(st.disp==='none'||st.disp==='color'))T=[];
   if(st.clip&&st.unit==='skull')T=T.filter(t=>t.v.y<CLIP.constant);
   return T;}
 function buildPins(){pins.clear();lines.clear();shown=pinList();const s=.0115;
-  for(const t of shown){const isQ=st.view==='quiz';const m=new THREE.Mesh(pinG,isQ?pinQ:(t.mp&&t.k==='o'?pinO:pinM));m.scale.setScalar(isQ?s*1.6:s);m.position.copy(t.v);m.userData.t=t;pins.add(m);}
+  for(const t of shown){const isQ=st.view==='quiz'&&!t.mp;const m=new THREE.Mesh(pinG,isQ?pinQ:(t.mp&&t.k==='o'?pinO:pinM));m.scale.setScalar(isQ?s*1.6:s);m.position.copy(t.v);m.userData.t=t;pins.add(m);}
   if(st.view==='mus'&&mus){const A=shown.filter(t=>t.k==='o'),Bs=shown.filter(t=>t.k==='i');
     for(const a of A){if(!Bs.length)break;const b=Bs.reduce((p,q)=>p.v.distanceTo(a.v)<q.v.distanceTo(a.v)?p:q);const mid=a.v.clone().add(b.v).multiplyScalar(.5).addScaledVector(a.n.clone().add(b.n).normalize(),a.v.distanceTo(b.v)*.25);
       const cv=new THREE.QuadraticBezierCurve3(a.v,mid,b.v);const g=new THREE.TubeGeometry(cv,40,1.3/(meta.s||100),6);lines.add(new THREE.Mesh(g,lineM));}}
   labels.innerHTML=shown.map((t,i)=>{const hid=isHidden(t);const cls=t.mp?(t.k==='o'?' mo':' mi'):'';
     return `<div class="lb${hid?' hid':''}${cls}${hlT===t&&st.view==='look'?' on':''}" data-i="${i}" role="button" tabindex="0" aria-label="${hid?'隠れた部位名：タップで表示':esc(t.t)}">${furi(t.t,t.r)}</div>`;}).join('');
   occl();regionFocus();}
-function isHidden(t){if(t.mp)return st.hide&&!open[t.id];if(st.view==='quiz')return !(Q&&Q.shown);if(st.view==='mus')return st.hide&&!open['m'+t.id];return st.hide&&!open[t.id];}
+function isHidden(t){if(st.view==='quiz')return !(Q&&Q.shown);if(t.mp)return st.hide&&!open[t.id];if(st.view==='mus')return st.hide&&!open['m'+t.id];return st.hide&&!open[t.id];}
 const v3=new THREE.Vector3(),rc=new THREE.Raycaster();let occT=0;
 function occl(){const vis=Object.values(bones).filter(b=>b.visible);const pos=cam.position;
   for(const m of pins.children){const t=m.userData.t;const dir=t.v.clone().sub(pos);const d=dir.length();rc.set(pos,dir.normalize());rc.far=d-.006;
@@ -294,7 +332,7 @@ function place(){const w=stage.clientWidth,h=stage.clientHeight,els=labels.child
   arrows.innerHTML=svg;
 }
 labels.addEventListener('click',e=>{const el=e.target.closest('.lb');if(!el)return;const t=shown[+el.dataset.i];if(!t)return;
-  if(st.view==='quiz'){reveal();return;}
+  if(st.view==='quiz'){if(Q&&Q.mode==='card')reveal();return;}
   const k=t.mp?t.id:t.id;open[k]=!open[k];if(t.mp)musPanel();el.classList.toggle('hid',isHidden(t));el.setAttribute('aria-label',isHidden(t)?'隠れた部位名：タップで表示':t.t);
   if(st.view==='look'){hlT=hlT===t?null:t;labels.querySelectorAll('.lb.on').forEach(x=>x.classList.remove('on'));if(hlT)el.classList.add('on');regionFocus();}});
 // ---------- picking bones / moving pins
@@ -305,7 +343,8 @@ R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-dow
   const hit=rc.intersectObjects(Object.values(bones).filter(b=>b.visible),false).find(h=>h.point.y<CLIP.constant);
   if(st.move&&st.moveT!=null&&hit){const t=terms()[st.moveT];if(hit.object.userData.id!==t.b){$('#pick').textContent='同じ骨の上をタップしてください';return;}
     t.v.copy(hit.point);t.n=normalAt(t.b,t.v);moved[t.t+'@'+t.b]=t.v.toArray().map(x=>+x.toFixed(4));LS.set('moved:'+st.unit,moved);buildPins();$('#pick').textContent='ピンを動かしました';return;}
-  const ph=rc.intersectObjects(pins.children,false)[0];if(ph&&(!hit||ph.distance<hit.distance+.02)){const t=ph.object.userData.t;if(st.view==='quiz'){reveal();return;}const k=t.id;open[k]=!open[k];open['f'+t.id]=true;if(t.mp)musPanel();if(st.view==='look')hlT=hlT===t?null:t;buildPins();if(st.view==='look')render();return;}
+  if(st.view==='quiz'&&Q&&Q.mode==='find'&&!Q.shown){if(hit)answerFind(hit);return;}
+  const ph=rc.intersectObjects(pins.children,false)[0];if(ph&&(!hit||ph.distance<hit.distance+.02)){const t=ph.object.userData.t;if(st.view==='quiz'){if(Q&&Q.mode==='card')reveal();return;}const k=t.id;open[k]=!open[k];open['f'+t.id]=true;if(t.mp)musPanel();if(st.view==='look')hlT=hlT===t?null:t;buildPins();if(st.view==='look')render();return;}
   if(st.view!=='look')return;
   selB=hit?hit.object.userData.id:null;if(selB){hlT=null;setRegions([]);labels.querySelectorAll('.lb.on').forEach(x=>x.classList.remove('on'));}paint();showPick();if(!selB)regionFocus();});
 function termCard(t){const hid=isHidden(t);const s=t.s?esc(t.s).replace(new RegExp(esc(t.t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),hid?'<span class="k hid">＿＿＿</span>':`<span class="k">${esc(t.t)}</span>`):'';
@@ -315,7 +354,8 @@ $('#pick').onclick=e=>{const tt=e.target.closest('[data-tt]');if(tt){const t=ter
 // ---------- 全画面（使えないブラウザでは画面いっぱいに広げる）
 const fsb=$('#fsb');let fsCss=false;
 const isFs=()=>document.fullscreenElement===stage||document.webkitFullscreenElement===stage||fsCss;
-function fsUpd(){const on=isFs();fsb.textContent=on?'✕ 全画面を終了':'⛶ 全画面';fsb.setAttribute('aria-label',on?'全画面を終了':'全画面で表示');setTimeout(resize,60);}
+function placePanel(){const want=isFs()&&(st.view==='quiz'||st.view==='mus');if(want&&panel.parentNode!==stage){stage.appendChild(panel);panel.classList.add('ov');}else if(!want&&panel.parentNode===stage){stage.after(panel);panel.classList.remove('ov');}}
+function fsUpd(){const on=isFs();placePanel();fsb.textContent=on?'✕ 全画面を終了':'⛶ 全画面';fsb.setAttribute('aria-label',on?'全画面を終了':'全画面で表示');setTimeout(resize,60);}
 function setCss(on){fsCss=on;stage.classList.toggle('fs',on);document.body.classList.toggle('fsl',on);fsUpd();}
 fsb.onclick=async()=>{if(isFs()){if(fsCss)setCss(false);else(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
   const rq=stage.requestFullscreen||stage.webkitRequestFullscreen;
@@ -325,18 +365,19 @@ document.addEventListener('fullscreenchange',fsUpd);document.addEventListener('w
 addEventListener('keydown',e=>{if(e.key==='Escape'&&fsCss)setCss(false);});
 // ---------- loop
 let lastMove=0;ctl.addEventListener('change',()=>{lastMove=performance.now();});
+{const c=$('#coach');if(LS.get('coached',0))c.remove();else{const off=()=>{c.classList.add('off');LS.set('coached',1);setTimeout(()=>c.remove(),600);};ctl.addEventListener('start',off,{once:true});setTimeout(off,6000);}}
 function loop(now){requestAnimationFrame(loop);
   if(fly){const k=Math.min(1,(now-fly.t0)/650),e=k<.5?2*k*k:1-(-2*k+2)**2/2;ctl.target.lerpVectors(fly.a,fly.b,e);cam.position.lerpVectors(fly.p,fly.q,e);if(k>=1)fly=null;}
   ctl.update();
   {const k=2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))/Math.max(1,stage.clientHeight);const px=st.view==='quiz'?6+2*Math.sin(now/180):3.5;
-   for(const m of pins.children)m.scale.setScalar(cam.position.distanceTo(m.position)*k*px);}
+   for(const m of pins.children)m.scale.setScalar(cam.position.distanceTo(m.position)*k*(m.userData.t&&m.userData.t.mp?3.5:px));for(const m of tapG.children)m.scale.setScalar(cam.position.distanceTo(m.position)*k*5);}
   R.render(scene,cam);
   if(lastMove&&now-lastMove>120){lastMove=0;occl();}
   place();}
 requestAnimationFrame(loop);
 // ---------- panels
 const tools=$('#tools'),panel=$('#panel');
-function render(){
+function render(){placePanel();document.body.dataset.view=st.view;
   document.querySelectorAll('nav [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===st.view));
   $('#sub').textContent=UNITS[st.unit].sub+'　'+UNITS[st.unit].name;$('#unit').value=st.unit;$('#furi').textContent='ふりがな：'+(st.furi?'あり':'なし');
   const G=UNITS[st.unit].groups;
@@ -346,9 +387,11 @@ function render(){
    +(st.view==='look'?`<button class="btn${st.move?' on':''}" id="tMove">${st.move?'ピン移動を終える':'ピンを動かす'}</button>`:'');
   const grpChips=`<div class="chips" role="group" aria-label="表示する骨"><button data-g="-1" class="${st.grp<0?'on':''}">全体</button>${G.map(([n],i)=>`<button data-g="${i}" class="${st.grp===i?'on':''}">${esc(n)}</button>`).join('')}</div>`;
   if(st.view==='look'){const T=pinList(true);
-    panel.innerHTML=`<h2>3Dで覚える</h2>${grpChips}<p class="hint">ドラッグで回転、ピンチ・ホイールで拡大、2本指・右ドラッグで移動。赤いラベルやピンをタップすると部位名が出て、その範囲（面・線・孔のふち）が赤く色づきます。骨をタップすると骨の名前が出ます。左上の「表示」ボタンで、ラベルと矢印を消して選んだ部位だけ・色だけ・骨だけにできます。</p>
+    const nDone=T.filter(t=>prog[t.t+'@'+t.b]===2).length;
+    panel.innerHTML=`<h2>3Dで覚える</h2>${grpChips}<ul class="how"><li><b>回す</b>ドラッグ</li><li><b>拡大</b>ピンチ・ホイール</li><li><b>移動</b>2本指・右ドラッグ</li><li><b>答え</b>赤いラベルやピンをタップ（範囲が赤く色づく）</li><li><b>集中</b>左上の「表示」でラベルや矢印を消す</li></ul>
+    <div class="pg"><div class="qp"><span>この表示の部位 ${T.length}</span><span>覚えた ${nDone}</span></div><div class="bar"><i style="width:${T.length?nDone/T.length*100:0}%"></i></div></div>
     ${st.move?`<p class="hint" style="color:var(--red);font-weight:700">ピンを動かす：下の一覧で部位を選び、正しい位置の骨の表面をタップ。</p>`:''}
-    <details class="dl" id="dl"${st.listOpen?' open':''}><summary>部位の一覧 <span class="stat">${T.length}か所・覚えた ${T.filter(t=>prog[t.t+'@'+t.b]===2).length}</span></summary>
+    <details class="dl" id="dl"${st.listOpen?' open':''}><summary>部位の一覧</summary>
     <div class="list">${T.map(t=>`<button class="it${prog[t.t+'@'+t.b]===1?' weak':''}" data-go="${t.id}"><span class="tag">${esc(boneJa(t.b))}</span><span class="k${isHidden(t)?' hid':''}">${furi(t.t,t.r)}</span>${st.move&&st.moveT===t.id?' ← 動かす':''}</button>`).join('')}</div></details>`;
     $('#dl').ontoggle=e=>{st.listOpen=e.target.open;};}
   if(st.view==='quiz')quizPanel(grpChips);
@@ -358,8 +401,8 @@ function render(){
 const DISP={all:'表示：すべて',one:'表示：選んだ部位だけ',color:'表示：色だけ',none:'表示：骨だけ'};
 const boneJa=id=>{const b=meta.bones.find(x=>x.id===id);return b?b.ja.replace('（左）',''):'';};
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.view=b.dataset.v;Q=null;mus=null;st.move=false;st.moveT=null;selB=null;$('#pick').textContent='';
-  if(st.view==='quiz')nextQ();if(st.view==='mus'&&st.grp>=0){st.grp=-1;applyGroup(true);}else applyGroup(false);render();};
-$('#unit').onchange=e=>{st.unit=e.target.value;LS.set('unit',st.unit);st.clip=false;loadUnit(st.unit).then(()=>{if(st.view==='quiz'){nextQ();applyGroup(false);}render();});};
+  tapG.clear();if(st.view==='quiz')startQuiz();if(st.view==='mus'&&st.grp>=0){st.grp=-1;applyGroup(true);}else applyGroup(false);render();};
+$('#unit').onchange=e=>{st.unit=e.target.value;LS.set('unit',st.unit);st.clip=false;loadUnit(st.unit).then(()=>{if(st.view==='quiz'){startQuiz();applyGroup(false);}render();});};
 $('#furi').onclick=()=>{st.furi=!st.furi;LS.set('furi',st.furi);buildPins();showPick();render();};
 tools.onclick=e=>{const id=e.target.id;
   if(id==='tHide'){st.hide=!st.hide;open={};buildPins();showPick();render();}
@@ -368,12 +411,15 @@ tools.onclick=e=>{const id=e.target.id;
   if(id==='tMove'){st.move=!st.move;st.moveT=null;buildPins();render();}
   if(id==='tDisp'){const o=st.view==='mus'?['all','color','none']:['all','one','color','none'];const c=st.view==='mus'&&st.disp==='one'?'all':st.disp;st.disp=o[(o.indexOf(c)+1)%o.length];LS.set('disp',st.disp);
     if(st.disp==='one'&&!hlT){st.listOpen=true;}buildPins();render();}};
-panel.onclick=e=>{const g=e.target.closest('[data-g]');if(g){st.grp=+g.dataset.g;if(Q){nextQ();}applyGroup(true);render();return;}
+panel.onclick=e=>{const g=e.target.closest('[data-g]');if(g){st.grp=+g.dataset.g;applyGroup(true);if(st.view==='quiz')startQuiz();applyGroup(false);render();return;}
   const go=e.target.closest('[data-go]');if(go){const t=terms()[+go.dataset.go];
     if(st.move){st.moveT=t.id;render();focus(t);return;}
     if(st.view==='list'){st.view='look';const gi=UNITS[st.unit].groups.findIndex(([,ids])=>ids.split(' ').includes(t.k==='p'?t.b:t.ids[0]));st.grp=gi;applyGroup(false);render();}
     if(t.k==='p'){open['f'+t.id]=true;hlT=t;}focus(t);buildPins();toStage();return;}
-  const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a;if(k==='show')reveal();if(k==='ok'||k==='ng'){prog[Q.key]=k==='ok'?2:1;LS.set('prog:'+st.unit,prog);nextQ();applyGroup(false);render();}if(k==='skip'){nextQ();applyGroup(false);render();}if(k==='hint'){Q.hint=true;render();}return;}
+  const qm=e.target.closest('[data-qm]');if(qm){st.qm=qm.dataset.qm;LS.set('qm',st.qm);startQuiz();applyGroup(false);render();return;}
+  const ch=e.target.closest('[data-c]');if(ch){answer(+ch.dataset.c);return;}
+  const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a;if(k==='show')reveal();if(k==='ok'||k==='ng'){prog[Q.key]=k==='ok'?2:1;LS.set('prog:'+st.unit,prog);nextQ();applyGroup(false);render();}if(k==='skip'||k==='next'){nextQ();applyGroup(false);render();}if(k==='hint'){Q.hint=true;render();}
+    if(k==='again'){startQuiz();applyGroup(false);render();}if(k==='retry'){startQuiz(QS.wrong);applyGroup(false);render();}return;}
   const m=e.target.closest('[data-m]');if(m){selMus(TERMS[st.unit].mus[+m.dataset.m]);return;}
   const mr=e.target.closest('[data-mr]');if(mr){st.mq=mr.dataset.mr==='1';if(st.mq){const M=TERMS[st.unit].mus.filter(m=>m!==mus&&m.parts.some(q=>q.p));mus=null;selMus(M[Math.floor(Math.random()*M.length)]);}else{musPanel();}return;}
   const mo=e.target.closest('[data-mo]');if(mo){const all=mus._P.every(t=>open[t.id])&&open.act;const v=!all;mus._P.forEach(t=>open[t.id]=v);open.act=v;open.nv=v;buildPins();musPanel();return;}
@@ -381,36 +427,110 @@ panel.onclick=e=>{const g=e.target.closest('[data-g]');if(g){st.grp=+g.dataset.g
 };
 function focus(t){if(t.k==='p'){const d=Math.max(.35,cam.position.distanceTo(ctl.target)*.55);flyTo(t.v,t.v.clone().addScaledVector(t.n,d));}else{frame(t.ids);}}
 // ---------- quiz
+const QM=[['name','名前を選ぶ'],['find','3Dでさがす'],['mus','筋の起始・停止'],['card','暗記カード']];
+let QS=null;const tapG=new THREE.Group();scene.add(tapG);
 function pool(){const ids=new Set(visIds());return terms().filter(t=>t.k==='p'?ids.has(t.b):t.ids.some(i=>ids.has(i)));}
-function nextQ(){const P=pool();if(!P.length){Q=null;return;}
-  const w=P.map(t=>{const p=prog[t.t+'@'+(t.b||'')];return p===2?1:p===1?6:3;});let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;for(;i<P.length-1;i++){r-=w[i];if(r<=0)break;}
-  if(Q&&P.length>1&&P[i]===Q.t)i=(i+1)%P.length;
-  const t=P[i];Q={t,key:t.t+'@'+(t.b||''),shown:false,hint:false};
-  paint();if(t.k==='p')focus(t);else frame(t.ids);}
-function reveal(){if(!Q)return;Q.shown=true;buildPins();render();}
-function quizPanel(grpChips){
-  if(!Q){panel.innerHTML=`<h2>一問一答</h2>${grpChips}<p class="hint">この範囲には問題がありません。</p>`;return;}
-  const t=Q.t;const P=pool();const done=P.filter(x=>prog[x.t+'@'+(x.b||'')]===2).length,weak=P.filter(x=>prog[x.t+'@'+(x.b||'')]===1).length;
-  const what=t.k==='p'?'点滅している黄色いピンの部位名は？':t.k==='j'?'色のついた骨どうしがつくる関節（結合）の名前は？':'色のついた骨の名前は？';
-  const sent=t.s?esc(t.s).replace(new RegExp(esc(t.t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),Q.shown?`<span class="k">${furi(t.t,t.r)}</span>`:'<span class="k hid">＿＿＿</span>'):'';
-  panel.innerHTML=`<h2>一問一答</h2>${grpChips}<div class="stat">範囲 ${P.length}問　覚えた ${done}　苦手 ${weak}</div>
-   <p class="q">${what}${t.k==='p'?`<br><span style="font-size:14px;color:var(--mute)">（${esc(boneJa(t.b))}）</span>`:''}</p>
-   <div class="ans" aria-live="polite">${Q.shown?furi(t.t,t.r):''}</div>
-   ${sent&&(Q.hint||Q.shown)?`<p class="hint" style="line-height:2">手引き：${sent}</p>`:''}
-   <div class="row">${Q.shown?`<button class="btn big" data-a="ng">もう一度</button><button class="btn big red" data-a="ok">覚えた</button>`:`<button class="btn big red" data-a="show">答えを見る</button>${sent&&!Q.hint?'<button class="btn" data-a="hint">ヒント</button>':''}<button class="btn" data-a="skip">次へ</button>`}</div>
-   <p class="hint">3Dは自由に回して確かめられます。苦手にした語句ほどよく出ます。</p>`;}
-// ---------- muscles
-function toStage(){const r=stage.getBoundingClientRect();if(r.top<-40||r.bottom>innerHeight+40)stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
-function selMus(M){if(mus===M){mus=null;open={};buildPins();render();return;}
-  mus=M;open={};const v3_=THREE.Vector3;
-  if(!M._P)M._P=M.parts.map((q,i)=>{const o={mp:1,id:'mp'+i,k:q.k,t:q.n,r:'',b:q.b,rg:q.rg};if(q.p&&bones[q.b]){o.v=new v3_(...q.p);o.n=normalAt(q.b,o.v);}return o;});
-  buildPins();render();toStage();
-  const P=M._P.filter(t=>t.v);if(!P.length)return;
+const musPool=()=>TERMS[st.unit].mus.filter(m=>m.parts.some(q=>q.rg));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const tkey=t=>t.t+'@'+(t.b||'');
+function wpick(P,key,avoid){const w=P.map(x=>{const p=prog[key(x)];return p===2?1:p===1?6:3;});let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;for(;i<P.length-1;i++){r-=w[i];if(r<=0)break;}
+  if(avoid&&P.length>1&&P[i]===avoid)i=(i+1)%P.length;return P[i];}
+function buildMP(M){if(!M._P)M._P=M.parts.map((q,i)=>{const o={mp:1,id:'mp'+i,k:q.k,t:q.n,r:'',b:q.b,rg:q.rg};if(q.p&&bones[q.b]){o.v=new THREE.Vector3(...q.p);o.n=normalAt(q.b,o.v);}return o;});return M._P;}
+function musFrame(M){const P=buildMP(M).filter(t=>t.v);if(!P.length)return;const v3_=THREE.Vector3;
   const c=new v3_();P.forEach(t=>c.add(t.v));c.divideScalar(P.length);
   const n=new v3_();P.forEach(t=>n.add(t.n));if(n.lengthSq()<.04)n.set(0,0,1);n.normalize();
   const r=Math.max(70/(meta.s||100),...P.map(t=>t.v.distanceTo(c)));
   const vf=THREE.MathUtils.degToRad(cam.fov/2),hf=Math.atan(Math.tan(vf)*cam.aspect);
   flyTo(c,c.clone().addScaledVector(n,r*1.45/Math.sin(Math.min(vf,hf))));}
+function startQuiz(only){tapG.clear();
+  if(st.qm==='mus'&&st.grp>=0){st.grp=-1;applyGroup(true);}
+  QS=st.qm==='card'?null:{n:0,total:only?only.length:10,score:0,wrong:[],done:false,only:only?shuf(only):null};
+  Q=null;nextQ();}
+function choicesFrom(correct,cands,lab){const seen=new Set([lab(correct)]);const out=[];
+  for(const c of cands){const l=lab(c);if(!l||seen.has(l))continue;seen.add(l);out.push(c);if(out.length>=3)break;}return out;}
+function makeQ(spec){
+  const mode=spec?spec.mode:st.qm;
+  if(mode==='mus'){const P=musPool();if(!P.length)return null;
+    const M=spec?spec.M:wpick(P,m=>'M:'+m.t,Q&&Q.M);buildMP(M);
+    const kinds=['which','which','o','i'].filter(k=>k==='which'||M.parts.some(q=>q.k===k&&q.rg));
+    const sub=spec?spec.sub:kinds[Math.floor(Math.random()*kinds.length)];
+    let ch;
+    if(sub==='which'){const same=shuf(P.filter(m=>m!==M&&m.g===M.g)),rest=shuf(P.filter(m=>m!==M&&m.g!==M.g));
+      ch=[{l:M.t,r:M.r,ok:true},...choicesFrom(M,[...same,...rest],m=>m.t).map(m=>({l:m.t,r:m.r}))];}
+    else{const txt=m=>m[sub];const all=shuf(TERMS[st.unit].mus.filter(m=>m!==M&&m[sub]&&m[sub]!==M[sub]));
+      ch=[{l:M[sub],ok:true},...choicesFrom(M,all,txt).map(m=>({l:m[sub]}))];}
+    return {mode,M,sub,key:'M:'+M.t,choices:shuf(ch),shown:false};}
+  const P=pool().filter(t=>mode==='find'?t.k==='p':true);if(!P.length)return null;
+  const t=spec?spec.t:wpick(P,tkey,Q&&Q.t);const q={mode,t,key:tkey(t),shown:false,hint:false};
+  if(mode==='name'){const all=terms().filter(x=>x.k===t.k&&x.t!==t.t);
+    const near=shuf(all.filter(x=>t.k==='p'?x.b===t.b:x.sec===t.sec)),far=shuf(all);
+    q.choices=shuf([{l:t.t,r:t.r,ok:true},...choicesFrom(t,[...near,...far],x=>x.t).map(x=>({l:x.t,r:x.r}))]);}
+  return q;}
+function nextQ(){tapG.clear();
+  if(QS&&QS.n>=QS.total){QS.done=true;Q=null;paint();buildPins();return;}
+  const spec=QS&&QS.only?QS.only[QS.n]:null;Q=makeQ(spec);if(!Q)return;
+  paint();
+  if(Q.mode==='mus'){if(Q.sub==='which')musFrame(Q.M);else frame(Object.keys(bones));}
+  else if(Q.mode==='find')frame(visIds());
+  else if(Q.t.k==='p')focus(Q.t);else frame(Q.t.ids);}
+function record(ok){if(!QS)return;QS.n++;if(ok)QS.score++;else QS.wrong.push(Q.mode==='mus'?{mode:'mus',M:Q.M,sub:Q.sub}:{mode:Q.mode,t:Q.t});
+  prog[Q.key]=ok?2:1;LS.set('prog:'+st.unit,prog);}
+function answer(i){if(!Q||Q.shown)return;Q.pick=i;Q.shown=true;Q.ok=!!Q.choices[i].ok;record(Q.ok);
+  if(Q.mode==='mus'&&Q.sub!=='which')musFrame(Q.M);buildPins();render();}
+function reveal(){if(!Q)return;if(Q.mode==='card'){Q.shown=true;buildPins();render();return;}
+  if(Q.mode==='find'&&!Q.shown){Q.shown=true;Q.ok=false;record(false);focus(Q.t);buildPins();render();}}
+// 3Dでさがす：タップした点が範囲（面・線）またはピンの近くにあれば正解。左右反対側の骨も正解にする
+function regionPts(t){if(t._rp)return t._rp;const P=[];
+  const r=t.rg||{};for(const b in r.m||{}){const g=bones[b]&&bones[b].geometry;if(!g)continue;const A=g.attributes.position;const [o,s]=r.m[b];for(const i of bits(o,s))P.push([A.getX(i),A.getY(i),A.getZ(i),0]);}
+  for(const k of ['l','f','x'])for(const L of r[k]||[])for(let i=0;i+2<L.length;i+=3)P.push([L[i],L[i+1],L[i+2],1]);
+  return t._rp=P;}
+function judgeFind(p){const t=Q.t,s=meta.s||100;const qs=[p,new THREE.Vector3(-p.x,p.y,p.z)];
+  const tol=(st.unit==='skull'?7:11)/s;
+  for(const q of qs){if(q.distanceTo(t.v)<=tol)return true;
+    for(const [x,y,z,ln] of regionPts(t)){const d=Math.hypot(q.x-x,q.y-y,q.z-z);if(d<=(ln?7:3.5)/s)return true;}}
+  return false;}
+function answerFind(hit){const ok=judgeFind(hit.point)||rc.ray.distanceToPoint(Q.t.v)*(meta.s||100)<=(st.unit==='skull'?6:9);Q.shown=true;Q.ok=ok;record(ok);
+  const m=new THREE.Mesh(pinG,new THREE.MeshBasicMaterial({color:ok?0x1f9d55:0x555555,depthTest:false,transparent:true,opacity:.9}));m.position.copy(hit.point);m.userData.tap=1;m.renderOrder=6;tapG.add(m);
+  if(!ok)focus(Q.t);buildPins();render();}
+function qSent(t,shown){return t.s?esc(t.s).replace(new RegExp(esc(t.t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),shown?`<span class="k">${furi(t.t,t.r)}</span>`:'<span class="k hid">＿＿＿</span>'):'';}
+function quizPanel(grpChips){
+  const modes=`<div class="seg" role="group" aria-label="クイズの種類">${QM.map(([k,n])=>`<button data-qm="${k}" class="${st.qm===k?'on':''}" aria-pressed="${st.qm===k}">${n}</button>`).join('')}</div>`;
+  const chips=st.qm==='mus'?'':grpChips;
+  if(QS&&QS.done){const pc=Math.round(QS.score/QS.total*100);
+    const msg=pc===100?'全問正解！':pc>=80?'よくできました':pc>=50?'あと少し':'くり返して覚えましょう';
+    panel.innerHTML=`<h2>クイズ</h2>${modes}${chips}<div class="res"><div class="sc"><b>${QS.score}</b> / ${QS.total}</div><div class="msg">${msg}</div><div class="bar"><i style="width:${pc}%"></i></div></div>
+     ${QS.wrong.length?`<h3 class="mg">間違えた問題</h3><ul class="wl">${QS.wrong.map(w=>`<li>${w.mode==='mus'?`${furi(w.M.t,w.M.r)}<span>${w.sub==='which'?'範囲から筋':w.sub==='o'?'起始':'停止'}</span>`:`${furi(w.t.t,w.t.r)}<span>${w.t.k==='p'?esc(boneJa(w.t.b)):w.t.k==='j'?'関節':'骨'}</span>`}</li>`).join('')}</ul>`:''}
+     <div class="row">${QS.wrong.length?'<button class="btn big red" data-a="retry">間違えた問題だけ</button>':''}<button class="btn big${QS.wrong.length?'':' red'}" data-a="again">もう一度（10問）</button></div>`;return;}
+  if(!Q){panel.innerHTML=`<h2>クイズ</h2>${modes}${chips}<p class="hint">この範囲には問題がありません。上で骨をえらび直してください。</p>`;return;}
+  const head=QS?`<div class="qp"><span>第 ${QS.n+(Q.shown?0:1)} / ${QS.total} 問</span><span>正解 ${QS.score}</span></div><div class="bar"><i style="width:${(QS.n/QS.total)*100}%"></i></div>`:'';
+  let body='';
+  if(Q.mode==='card'){const t=Q.t;const P=pool();const done=P.filter(x=>prog[tkey(x)]===2).length,weak=P.filter(x=>prog[tkey(x)]===1).length;
+    const what=t.k==='p'?'点滅している黄色いピンの部位名は？':t.k==='j'?'色のついた骨どうしがつくる関節（結合）の名前は？':'色のついた骨の名前は？';const sent=qSent(t,Q.shown);
+    body=`<div class="stat">範囲 ${P.length}問　覚えた ${done}　苦手 ${weak}</div>
+     <p class="q">${what}${t.k==='p'?`<br><span class="qs">（${esc(boneJa(t.b))}）</span>`:''}</p>
+     <div class="ans" aria-live="polite">${Q.shown?furi(t.t,t.r):''}</div>
+     ${sent&&(Q.hint||Q.shown)?`<p class="hint" style="line-height:2">手引き：${sent}</p>`:''}
+     <div class="row">${Q.shown?`<button class="btn big" data-a="ng">もう一度</button><button class="btn big red" data-a="ok">覚えた</button>`:`<button class="btn big red" data-a="show">答えを見る</button>${sent&&!Q.hint?'<button class="btn" data-a="hint">ヒント</button>':''}<button class="btn" data-a="skip">次へ</button>`}</div>
+     <p class="hint">自分で答えを確かめて「覚えた／もう一度」を押します。苦手にした語句ほどよく出ます。</p>`;}
+  else{let what='',after='';
+    if(Q.mode==='name'){const t=Q.t;what=t.k==='p'?`点滅している黄色いピン（赤い範囲）の部位名は？<br><span class="qs">（${esc(boneJa(t.b))}）</span>`:t.k==='j'?'色のついた骨どうしがつくる関節（結合）は？':'色のついた骨の名前は？';
+      if(Q.shown){const s=qSent(t,true);after=s?`<p class="hint" style="line-height:2">手引き：${s}</p>`:'';}}
+    if(Q.mode==='find'){const t=Q.t;what=`<span class="qt">${furi(t.t,t.r)}</span> はどこ？<br><span class="qs">（${esc(boneJa(t.b))}）3Dの骨の上をタップ。回して探せます。</span>`;
+      if(Q.shown){const s=qSent(t,true);after=`<p class="fb ${Q.ok?'ok':'ng'}" aria-live="polite">${Q.ok?'正解！ その位置です。':'ちがいます。黄色いピンと赤い範囲が正しい位置です。'}${Q.ok?'':'（灰色の点があなたのタップ）'}</p>${s?`<p class="hint" style="line-height:2">手引き：${s}</p>`:''}`;}}
+    if(Q.mode==='mus'){const M=Q.M;what=Q.sub==='which'?'色のついた範囲（<b class="cb">青＝起始</b>・<b class="cr">赤＝停止</b>）に付く筋は？':`<span class="qt">${furi(M.t,M.r)}</span> の${Q.sub==='o'?'<b class="cb">起始</b>':'<b class="cr">停止</b>'}は？`;
+      if(Q.shown)after=`<div class="ms"><div><span class="mt o">起始</span>${esc(M.o||'（この単元の骨の外）')}</div><div><span class="mt i">停止</span>${esc(M.i||'（この単元の骨の外）')}</div><div><span class="mt">作用</span>${esc(M.act)}</div><div><span class="mt">神経</span>${esc(M.nv)}</div></div>`;}
+    const chs=Q.choices?`<div class="chs">${Q.choices.map((c,i)=>{const cls=Q.shown?(c.ok?' ok':i===Q.pick?' ng':' dim'):'';return `<button class="ch${cls}" data-c="${i}"${Q.shown?' aria-disabled="true"':''}><span class="no">${i+1}</span><span class="cl">${c.r!==undefined?furi(c.l,c.r):esc(c.l)}</span>${Q.shown&&c.ok?'<span class="mk">✓</span>':Q.shown&&i===Q.pick?'<span class="mk">✗</span>':''}</button>`;}).join('')}</div>`:'';
+    const fb=Q.choices&&Q.shown?`<p class="fb ${Q.ok?'ok':'ng'}" aria-live="polite">${Q.ok?'正解！':'ざんねん。正しい答えは ✓ のついたものです。'}</p>`:'';
+    body=`${head}<p class="q">${what}</p>${chs}${fb}${after}
+     <div class="row">${Q.shown?`<button class="btn big red" data-a="next">${QS&&QS.n>=QS.total?'結果を見る':'次の問題'} <span class="kb">Enter</span></button>`:Q.mode==='find'?'<button class="btn big" data-a="show">わからない（答えを見る）</button>':''}</div>`;}
+  panel.innerHTML=`<h2>クイズ</h2>${modes}${chips}${body}`;}
+addEventListener('keydown',e=>{if(st.view!=='quiz'||e.target.closest('input,select,textarea'))return;
+  if(Q&&!Q.shown&&Q.choices&&/^[1-4]$/.test(e.key)){const i=+e.key-1;if(Q.choices[i]){answer(i);e.preventDefault();}}
+  else if(Q&&Q.shown&&Q.mode!=='card'&&e.key==='Enter'&&!e.target.closest('button')){nextQ();applyGroup(false);render();e.preventDefault();}});
+// ---------- muscles
+function toStage(){const r=stage.getBoundingClientRect();if(r.top<-40||r.bottom>innerHeight+40)stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
+function selMus(M){if(mus===M){mus=null;open={};buildPins();render();return;}
+  mus=M;open={};buildMP(M);buildPins();render();toStage();musFrame(M);}
 function musPanel(){const M=TERMS[st.unit].mus;const G={};M.forEach((m,i)=>{(G[m.g]??=[]).push([m,i]);});
   const hk=(id,txt,cls='')=>id==='name'?`<span class="k hid" data-pk="name" role="button" tabindex="0">＿＿＿＿</span>`:`<span class="k${st.hide&&!open[id]?' hid':''}${cls}" data-pk="${id}" role="button" tabindex="0">${esc(txt)}</span>`;
   const card=(m,i)=>{if(mus!==m)return `<button class="mus" data-m="${i}"><b>${furi(m.t,m.r)}</b></button>`;
@@ -427,9 +547,13 @@ function musPanel(){const M=TERMS[st.unit].mus;const G={};M.forEach((m,i)=>{(G[m
   ${qn?card(mus,M.indexOf(mus)):''}${Object.entries(G).map(([g,a])=>`<h3 class="mg">${esc(g)}</h3><div class="mlist">${a.map(([m,i])=>qn&&m===mus?'':card(m,i)).join('')}</div>`).join('')}`;
   const on=panel.querySelector('.mus.on');if(on&&!panel._kept){on.scrollIntoView({block:'nearest'});}}
 // ---------- list
-function listPanel(){const T=terms();const groups={};T.forEach(t=>{(groups[t.sec||'その他']??=[]).push(t);});
+function listPanel(){const qq=(st.lq||'').trim();const norm=x=>x.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+  const T=terms().filter(t=>!qq||t.t.includes(qq)||norm(t.r||'').includes(norm(qq)));const groups={};T.forEach(t=>{(groups[t.sec||'その他']??=[]).push(t);});
+  const had=document.activeElement&&document.activeElement.id==='lq';
   panel.innerHTML=`<h2>語句一覧</h2><p class="hint">実習の手引きの太字のうち、3D上で示せる部位・骨・関節です。タップすると3Dでその場所へ移動します。</p>
-  <div class="list">${Object.entries(groups).map(([s,a])=>`<h3>${esc(s)}</h3>${a.map(t=>`<button class="it${prog[t.t+'@'+(t.b||'')]===1?' weak':''}" data-go="${t.id}"><span class="tag">${t.k==='p'?'部位':t.k==='j'?'関節':'骨'}</span><span class="k${st.hide&&!open[t.id]?' hid':''}">${furi(t.t,t.r)}</span></button>`).join('')}`).join('')}</div>`;}
+  <input id="lq" class="search" type="search" placeholder="語句をさがす（漢字・ひらがな）" value="${esc(qq)}" aria-label="語句をさがす" autocomplete="off">
+  ${T.length?'':'<p class="hint">見つかりませんでした。</p>'}<div class="list">${Object.entries(groups).map(([s,a])=>`<h3>${esc(s)}</h3>${a.map(t=>`<button class="it${prog[t.t+'@'+(t.b||'')]===1?' weak':''}" data-go="${t.id}"><span class="tag">${t.k==='p'?'部位':t.k==='j'?'関節':'骨'}</span><span class="k${st.hide&&!open[t.id]&&!qq?' hid':''}">${furi(t.t,t.r)}</span></button>`).join('')}`).join('')}</div>`;
+  const inp=$('#lq');inp.oninput=()=>{st.lq=inp.value;const pos=inp.selectionStart;listPanel();const i2=$('#lq');i2.focus();try{i2.setSelectionRange(pos,pos);}catch{}};if(had){inp.focus();}}
 loadUnit(st.unit).then(()=>render()).catch(e=>{$('#load').textContent='読み込みに失敗しました：'+e.message;});
 }
 </script></body></html>
