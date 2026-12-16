@@ -199,7 +199,7 @@ const lineM=new THREE.MeshBasicMaterial({color:0x8a3a8a,transparent:true,opacity
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);
 // ---------- 孔（実寸で骨に穴をあける：円柱の内側の面を描かない）
-const HMAX=32,HU={uHN:{value:0},uHA:{value:Array.from({length:HMAX},()=>new THREE.Vector3())},uHB:{value:Array.from({length:HMAX},()=>new THREE.Vector3())},uHR:{value:new Array(HMAX).fill(0)}};
+const HMAX=40,HU={uHN:{value:0},uHA:{value:Array.from({length:HMAX},()=>new THREE.Vector3())},uHB:{value:Array.from({length:HMAX},()=>new THREE.Vector3())},uHR:{value:new Array(HMAX).fill(0)}};
 function setHoles(H){HU.uHN.value=Math.min(H.length,HMAX);H.slice(0,HMAX).forEach((h,i)=>{HU.uHA.value[i].set(...h.a);HU.uHB.value[i].set(...h.b);HU.uHR.value[i]=h.cap?-h.r:h.r;});}
 const NOISE=`float h3(vec3 p){p=mod(p,289.);vec3 q=fract(p*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -269,7 +269,7 @@ async function loadUnit(u){
   $('#load').style.display='none';
   sampleBones();
   const T=TERMS[u].terms;moved=LS.get('moved:'+u,{});prog=LS.get('prog:'+u,{});open={};
-  T.forEach((t,i)=>{t.id=i;if(t.k==='p'){const mv=moved[t.t+'@'+t.b];t.v=new THREE.Vector3(...(mv||t.p));t.n=normalAt(t.b,t.v);}});
+  T.forEach((t,i)=>{t.id=i;if(t.k==='p'){const mv=moved[t.t+'@'+t.b];t.v=new THREE.Vector3(...(mv||t.p));t.n=t.nn&&!mv?new THREE.Vector3(...t.nn):normalAt(t.b,t.v);}});
   st.grp=-1;selB=null;Q=null;QS=null;tapG.clear();mus=null;hlT=null;applyGroup(true);render();
 }
 // くぼみの陰影：位置を何回もならした面より奥にある頂点ほど暗くする（mm 単位）
@@ -303,7 +303,7 @@ function frame(ids,dir){const bx=new THREE.Box3();ids.forEach(i=>bones[i]&&bx.ex
   const d=(dir||new THREE.Vector3(0,0,1)).clone().normalize();const vf=THREE.MathUtils.degToRad(cam.fov/2),hf=Math.atan(Math.tan(vf)*cam.aspect);const dist=r/Math.sin(Math.min(vf,hf))*1.04;
   flyTo(c,c.clone().addScaledVector(d,dist));}
 function flyTo(target,pos){fly={t0:performance.now(),a:ctl.target.clone(),b:target.clone(),p:cam.position.clone(),q:pos.clone()};}
-if(location.search.includes('dbg'))window.B3D={flyTo,THREE,cam,ctl,getQ:()=>Q,stage:()=>stage};
+if(location.search.includes('dbg'))window.B3D={flyTo,THREE,cam,ctl,getQ:()=>Q,stage:()=>stage,terms:()=>terms(),exam:n=>{st.qm='exam';startQuiz(terms().filter(t=>t.t===n).map(t=>({mode:'exam',t})));applyGroup(false);render();}};
 const VIEWS=[['前','0,0,1'],['後','0,0,-1'],['右','-1,0,0'],['左','1,0,0'],['上','0,1,0.001'],['下','0,-1,0.001']];
 $('#views').innerHTML=VIEWS.map(([n,v])=>`<button data-vw="${v}" aria-label="${n}から見る">${n}</button>`).join('');
 $('#views').onclick=e=>{const b=e.target.closest('[data-vw]');if(!b)return;const d=new THREE.Vector3(...b.dataset.vw.split(',').map(Number));const dist=cam.position.distanceTo(ctl.target);flyTo(ctl.target,ctl.target.clone().addScaledVector(d.normalize(),dist));};
@@ -600,7 +600,14 @@ const PASS={'頸静脈孔':['舌咽神経・迷走神経・副神経（と内頸
   '結節間溝':['上腕二頭筋長頭の腱',[['二頭筋','にとうきん']],'ここを通る腱'],'内果溝':['後脛骨筋の腱・長趾屈筋の腱',[['後脛骨','こうけいこつ'],['長趾屈','ちょうしくっ','長指屈']],'ここを通る腱（2つ）'],
   '顎舌骨筋神経溝':['顎舌骨筋神経',[['顎舌骨筋神経','がくぜっこつきんしんけい']],'ここを通る神経'],'上矢状洞溝':['上矢状静脈洞',[['上矢状','じょうしじょう']],'ここにある静脈洞'],
   '横洞溝':['横静脈洞',[['横静脈洞','横洞','おうじょうみゃくどう','おうどう']],'ここにある静脈洞'],'S状洞溝':['S状静脈洞',[['s状','えすじょう']],'ここにある静脈洞'],
-  '三叉神経圧痕':['三叉神経節',[['三叉','さんさ']],'ここにのるもの']};
+  '三叉神経圧痕':['三叉神経節',[['三叉','さんさ']],'ここにのるもの'],
+  '視神経管':['視神経・眼動脈',[['視神経','ししんけい'],['眼動脈','がんどうみゃく']],'ここを通る神経と血管'],
+  '上眼窩裂':['動眼神経・滑車神経・眼神経・外転神経（と上眼静脈）',[['動眼','どうがん'],['滑車','かっしゃ'],['外転','がいてん'],['眼神経','がんしんけい']],'ここを通る神経（4つ）'],
+  '正円孔':['上顎神経',[['上顎','じょうがく']],'ここを通る神経'],'卵円孔':['下顎神経',[['下顎','かがく']],'ここを通る神経'],
+  '下眼窩裂':['眼窩下神経・頬骨神経（上顎神経の枝）',[['眼窩下','がんかか']],'ここを通る神経'],'眼窩下孔':['眼窩下神経（と同名動静脈）',[['眼窩下','がんかか']],'ここを通る神経'],
+  '大錐体神経溝':['大錐体神経',[['大錐体','だいすいたい']],'ここを通る神経',['涙腺から涙を分泌させる',[['涙']]]],
+  '小錐体神経溝':['小錐体神経',[['小錐体','しょうすいたい']],'ここを通る神経',['耳下腺から唾液を分泌させる',[['耳下腺','じかせん']]]],
+  'トルコ鞍':['下垂体',[['下垂体','かすいたい']],'ここにおさまるもの']};
 const ENX={'恥骨櫛':'pecten pubis','大腿骨頭':'head of femur','膝蓋骨':'patella','外果':'lateral malleolus','腓骨頭':'head of fibula','眼窩上孔':'supraorbital foramen','上項線':'superior nuchal line','下項線':'inferior nuchal line','横洞溝':'groove for transverse sinus','S状洞溝':'groove for sigmoid sinus','静脈洞交会':'confluence of sinuses','錐体尖':'apex of petrous part','回外筋稜':'supinator crest','茎状突起':''};
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function partEn(t){if(t._en!==undefined)return t._en;let e=ENX[t.t];
@@ -619,7 +626,8 @@ function makeX(t){const subs=[];const X={mode:'exam',t,key:tkey(t),subs,shown:fa
     const w=/(孔|外口)$/.test(t.t)?'この孔':/管$/.test(t.t)?'この管':/溝$/.test(t.t)?'この溝':/縫合$/.test(t.t)?'この縫合':/線$/.test(t.t)?'この線':'この部分';
     subs.push({q:w+'の名称',kind:'name',acc:[t.t,t.r,boneJa(t.b)+t.t],ans:t.t,r:t.r});
     const ex=[];const ps=PASS[t.t];
-    if(ps)ex.push(()=>({q:(ps[2]||'ここを通るもの')+(ps[1].length>1&&!/（/.test(ps[2]||'')?`（${ps[1].length}つ）`:''),kind:'items',items:ps[1],ans:ps[0]}));
+    if(ps)ex.push(()=>{const a=[{q:(ps[2]||'ここを通るもの')+(ps[1].length>1&&!/（/.test(ps[2]||'')?`（${ps[1].length}つ）`:''),kind:'items',items:ps[1],ans:ps[0]}];
+      if(ps[3])a.push({q:'その神経の最終的な役割',kind:'items',items:ps[3][1],ans:ps[3][0]});return a;});
     const ma=musAt(t);
     if(ma.length&&ma.length<=3)ex.push(()=>{const ko=ma.every(m=>m.k==='o')?'を起始とする筋':ma.every(m=>m.k==='i')?'に停止する筋':'に付く筋';
       const a=[{q:'ここ'+ko+(ma.length>1?`（${ma.length}つ）`:''),kind:'items',items:ma.map(({M})=>[M.t,M.t.replace(/筋$/,''),M.r,M.r.replace(/きん$/,'')]),ans:ma.map(m=>m.M.t).join('・')}];
@@ -632,6 +640,7 @@ function makeX(t){const subs=[];const X={mode:'exam',t,key:tkey(t),subs,shown:fa
     if(st.unit!=='skull'){if(!/骨盤/.test(t.sec||''))X.iso=[...new Set([t.b,...Object.keys((t.rg&&t.rg.m)||{})])].filter(i=>bones[i]);
       else{const G=UNITS[st.unit].groups.find(([n])=>n==='骨盤');X.ctx=G?G[1].split(' ').filter(i=>bones[i]):null;}}
     else if(t.b==='mand')X.iso=['mand'];
+    else if(t.b==='sphen'&&/正円孔|上眼窩裂|視神経管|卵円孔|トルコ鞍|鞍背/.test(t.t)&&(t.t==='正円孔'||Math.random()<.5))X.iso=['sphen'];
     X.star=t.v.clone().addScaledVector(t.n,1.5/(meta.s||100));X.dir=t.n.clone();
     return X;}
   if(t.k==='b'){const ids=(t.ids||[]).filter(i=>bones[i]);if(!ids.length||(st.unit==='skull'&&ids.length>2))return null;
@@ -670,8 +679,9 @@ const star=(()=>{const c=document.createElement('canvas');c.width=c.height=128;c
 function xJudge(s){const v=(s.v||'').trim();if(!v)return false;
   if(s.kind==='lr')return v===s.ans;
   if(s.kind==='name')return s.en?s.acc.some(a=>a&&enz(a)===enz(v)):s.acc.some(a=>a&&nz(a)===nz(v));
-  const nv=s.en?enz(v):nz(v);const f=s.items.filter(al=>al.some(a=>nv.includes(s.en?enz(a):nz(a))));
-  return s.kind==='any'?f.length>0:f.length===s.items.length;}
+  let rest=s.en?enz(v):nz(v),f=0;
+  for(const al of s.items){const a=al.map(x=>s.en?enz(x):nz(x)).filter(x=>x&&rest.includes(x)).sort((p,q)=>q.length-p.length)[0];if(a){rest=rest.replace(a,'');f++;}}
+  return s.kind==='any'?f>0:f===s.items.length;}
 function xCheck(){if(!Q||Q.mode!=='exam'||Q.shown)return;Q.subs.forEach(s=>{s.ok=xJudge(s);});Q.shown=true;Q.left=Math.max(0,Math.round(st.xt-(performance.now()-Q.t0)/1000));
   if(QS){QS.n++;QS.items.push(Q);}const ok=Q.subs.every(s=>s.ok);prog[Q.key]=ok?2:1;LS.set('prog:'+st.unit,prog);buildPins();render();
   const nb=panel.querySelector('[data-a=next]');if(nb&&matchMedia('(hover:hover)').matches)nb.focus();}

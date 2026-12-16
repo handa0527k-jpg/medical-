@@ -397,6 +397,12 @@ if U=='skull':
     ap=pin('錐体尖');pr=pin('錐体上縁');le=ray(mm([-52,10,-22]),-Y,['tempR'])[1]
     put('錐体上縁',gpath('tempR',[ap,pr,le]))
     put('三叉神経圧痕',disc('三叉神経圧痕',7));put('弓状隆起',disc('弓状隆起',9));put('鼓室蓋',disc('鼓室蓋',10));put('錐体尖',disc('錐体尖',7))
+    # 追加：蝶形骨の孔・裂・窩、錐体神経溝（hole_skull.json の位置）
+    put('上眼窩裂',opening([-21,0,38],-Z,Y,9,8,ALL))
+    put('下眼窩裂',opening([-32,-23,38],-Z,Y,9,9,ALL))
+    put('トルコ鞍',disc('トルコ鞍',8,cone=70,axis=Y));put('鞍背',disc('鞍背',5))
+    GV=HO.get('grooves',{})
+    for _g in GV:put(_g,line([np.array(p) for p in GV[_g]],['tempR','sphen']))
     M='mand'
     put('関節頭',disc('関節頭',9));put('関節突起',disc('関節頭',20));put('筋突起',disc('筋突起',16))
     put('下顎切痕',ridge(M,'筋突起','関節頭',Y,near=12,lo=.1,hi=.9))

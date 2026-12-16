@@ -54,14 +54,22 @@ for u in ['lower','upper','skull']:
         sc=(t in terms)*2+(1 if (bone and bone in sec) else 0)
         if not best or sc>best[0]:best=(sc,sec,txt)
     return (best[1],best[2]) if best else ('','')
+  EXTRA={'トルコ鞍':('蝶形骨 Sphenoid','蝶形骨体の上面のくぼみをトルコ鞍 sella turcica と呼び、その中央の深い部分（下垂体窩 hypophysial fossa）に下垂体がおさまる。'),
+   '鞍背':('蝶形骨 Sphenoid','トルコ鞍の後ろの壁を鞍背 dorsum sellae と呼ぶ。'),
+   '視神経管':('蝶形骨 Sphenoid','小翼の根元を前外側へ貫く管を視神経管 optic canal と呼ぶ。視神経と眼動脈が通る。'),
+   '上眼窩裂':('蝶形骨 Sphenoid','小翼と大翼の間の裂け目を上眼窩裂 superior orbital fissure と呼ぶ。動眼神経・滑車神経・眼神経・外転神経（と上眼静脈）が通る。'),
+   '正円孔':('蝶形骨 Sphenoid','上眼窩裂の内側端の下で大翼の根元を前へ貫く孔を正円孔 foramen rotundum と呼ぶ。上顎神経が通る。'),
+   '卵円孔':('蝶形骨 Sphenoid','中頭蓋窩の底、正円孔の後外側にある楕円形の孔を卵円孔 foramen ovale と呼ぶ。下顎神経が通る。そのすぐ後外側が棘孔。'),
+   '下眼窩裂':('蝶形骨 Sphenoid','眼窩の外側壁と下壁の間（大翼と上顎骨の間）の裂け目を下眼窩裂 inferior orbital fissure と呼ぶ。眼窩下神経・頬骨神経が通る。'),
+   '眼窩下孔':('上顎骨 Maxilla','眼窩下縁のすぐ下で上顎骨の前面に開く孔を眼窩下孔 infraorbital foramen と呼ぶ。眼窩下神経（上顎神経の枝）が通る。')}
   T=[];seen={}
   bja={b['id']:b['ja'].replace('（左）','') for b in meta['bones']}
   for q in H:
     if not q['hit']:continue
     b=q['hit']['b'];key=(q['t'],bja[b])
     if key in seen:continue
-    seen[key]=1;sec,txt=ctx(q['t'],bja[b])
-    T.append({'k':'p','t':q['t'],'r':F.get(q['t'],''),'b':b,'p':q['hit']['p'],'sec':sec,'s':txt})
+    seen[key]=1;sec,txt=EXTRA[q['t']] if q['t'] in EXTRA else ctx(q['t'],bja[b])
+    T.append({'k':'p','t':q['t'],'r':F.get(q['t'],''),'b':b,'p':q['hit']['p'],'sec':sec,'s':txt,**({'nn':q['hit']['nn']} if 'nn' in q['hit'] else {})})
   for name,ids in BONES[u].items():
     sec,txt=ctx(name);T.append({'k':'b','t':name,'r':F.get(name,''),'ids':ids,'sec':sec,'s':txt})
   for name,ids in JOINTS[u].items():
