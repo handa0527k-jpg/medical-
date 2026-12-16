@@ -35,7 +35,7 @@ main{max-width:1400px;margin:auto;padding:14px max(12px,3vw) 28px;display:grid;g
 .lb.hid rt{color:transparent}
 .lb.far{opacity:.35}
 .lb rt{font-size:.62em;color:var(--mute)}
-.lb.mo{color:#1557c0}.lb.mi{color:var(--deep)}
+.lb.mo,.lb.wr{color:#1557c0}.lb.wr small{font-size:.75em;color:var(--mute);margin-right:2px}.wl .see{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--red);border-radius:7px;padding:3px 8px;cursor:pointer;min-height:30px;white-space:nowrap}.wl li .wv{display:flex;gap:6px;align-items:center}.xr .see{margin-top:4px}.lb.mi{color:var(--deep)}
 .load{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--mute);font-size:15px;z-index:3;background:inherit}
 .tools{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .tools .btn{pointer-events:auto;min-height:40px;font-size:14px;padding:4px 12px;background:light-dark(rgba(255,255,255,.9),rgba(30,28,24,.9))}
@@ -254,7 +254,9 @@ function setRegions(list){
 function regionFocus(){const ids=new Set(visIds());let L=[];
   if(st.view==='quiz'&&Q){if(Q.mode==='mus'){if(Q.sub==='which'||Q.shown)L=buildMP(Q.M).map(t=>[t,t.k==='o'?2:1]);}
     else if(Q.mode==='exam'||Q.mode==='past'){if(Q.shown&&Q.t&&Q.t.k==='p')L=[[Q.t,1]];}
-    else if(Q.t.k==='p'&&(Q.mode!=='find'||Q.shown))L=[[Q.t,1]];}
+    else if(Q.t.k==='p'&&(Q.mode!=='find'||Q.shown))L=[[Q.t,1]];
+    if(Q.shown&&Q.wp)L.push([Q.wp,2]);}
+  else if(st.view==='quiz'&&st.rv){if(st.rv.k==='p')L=[[st.rv,1]];if(st.rw)L.push([st.rw,2]);}
   else if(st.view==='mus'){if(mus)L=mus._P.map(t=>[t,t.k==='o'?2:1]);}
   else if(hlT&&hlT.k==='p'&&ids.has(hlT.b))L=[[hlT,1]];
   if(st.disp==='none'&&st.view!=='quiz')L=[];
@@ -320,22 +322,24 @@ $('#views').onclick=e=>{const b=e.target.closest('[data-vw]');if(!b)return;const
 // ---------- pins & labels
 let shown=[];
 function pinList(full){const ids=new Set(visIds());let T=terms().filter(t=>t.k==='p'&&ids.has(t.b));
-  if(st.view==='quiz'){if(!Q||Q.mode==='exam'||Q.mode==='past')return[];if(Q.mode==='mus')return Q.shown?buildMP(Q.M).filter(t=>t.v&&ids.has(t.b)):[];
-    T=Q.t.k==='p'&&(Q.mode!=='find'||Q.shown)?[Q.t]:[];}
+  if(st.view==='quiz'){if(!Q)return st.rv&&st.rv.k==='p'?[st.rv,...(st.rw?[st.rw]:[])]:[];
+    if(Q.mode==='exam'||Q.mode==='past')return Q.shown&&Q.t&&Q.t.k==='p'?[Q.t,...(Q.wp?[Q.wp]:[])]:[];if(Q.mode==='mus')return Q.shown?buildMP(Q.M).filter(t=>t.v&&ids.has(t.b)):[];
+    T=Q.t.k==='p'&&(Q.mode!=='find'||Q.shown)?[Q.t,...(Q.shown&&Q.wp?[Q.wp]:[])]:[];}
   if(st.view==='mus'){if(!mus)return[];T=mus._P.filter(t=>t.v&&ids.has(t.b));}
   if(st.view==='look'&&!st.move&&!full){if(st.disp==='none'||st.disp==='color')T=[];else if(st.disp==='one')T=hlT&&T.includes(hlT)?[hlT]:[];}
   if(st.view==='mus'&&(st.disp==='none'||st.disp==='color'))T=[];
   if(st.clip&&st.unit==='skull')T=T.filter(t=>t.v.y<CLIP.constant);
   return T;}
 function buildPins(){pins.clear();lines.clear();shown=pinList();const s=.0115;
-  for(const t of shown){const isQ=st.view==='quiz'&&!t.mp;const m=new THREE.Mesh(pinG,isQ?pinQ:(t.mp&&t.k==='o'?pinO:pinM));m.scale.setScalar(isQ?s*1.6:s);m.position.copy(t.v);m.userData.t=t;pins.add(m);}
+  for(const t of shown){const isQ=st.view==='quiz'&&!t.mp;const wr=isQ&&(t===st.rw||Q&&t===Q.wp);const m=new THREE.Mesh(pinG,wr?pinO:isQ?pinQ:(t.mp&&t.k==='o'?pinO:pinM));m.scale.setScalar(isQ?s*(wr?1.2:1.6):s);m.position.copy(t.v);m.userData.t=t;pins.add(m);}
   if(st.view==='mus'&&mus){const A=shown.filter(t=>t.k==='o'),Bs=shown.filter(t=>t.k==='i');
     for(const a of A){if(!Bs.length)break;const b=Bs.reduce((p,q)=>p.v.distanceTo(a.v)<q.v.distanceTo(a.v)?p:q);const mid=a.v.clone().add(b.v).multiplyScalar(.5).addScaledVector(a.n.clone().add(b.n).normalize(),a.v.distanceTo(b.v)*.25);
       const cv=new THREE.QuadraticBezierCurve3(a.v,mid,b.v);const g=new THREE.TubeGeometry(cv,40,1.3/(meta.s||100),6);lines.add(new THREE.Mesh(g,lineM));}}
-  labels.innerHTML=shown.map((t,i)=>{const hid=isHidden(t);const cls=t.mp?(t.k==='o'?' mo':' mi'):'';
-    return `<div class="lb${hid?' hid':''}${cls}${hlT===t&&st.view==='look'?' on':''}" data-i="${i}" role="button" tabindex="0" aria-label="${hid?'隠れた部位名：タップで表示':esc(t.t)}">${furi(t.t,t.r)}</div>`;}).join('');
+  labels.innerHTML=shown.map((t,i)=>{const hid=isHidden(t);const wr=st.view==='quiz'&&(t===st.rw||Q&&t===Q.wp);const cls=wr?' wr':t.mp?(t.k==='o'?' mo':' mi'):'';
+    return `<div class="lb${hid?' hid':''}${cls}${hlT===t&&st.view==='look'?' on':''}" data-i="${i}" role="button" tabindex="0" aria-label="${hid?'隠れた部位名：タップで表示':esc(t.t)}">${wr?'<small>あなたの答え </small>':''}${furi(t.t,t.r)}</div>`;}).join('');
   occl();regionFocus();}
-function isHidden(t){if(st.view==='quiz')return !(Q&&Q.shown);if(t.mp)return st.hide&&!open[t.id];if(st.view==='mus')return st.hide&&!open['m'+t.id];return st.hide&&!open[t.id];}
+function isHidden(t){if(st.view==='quiz')return Q?!Q.shown:!(t===st.rv||t===st.rw);if(t.mp)return st.hide&&!open[t.id];if(st.view==='mus')return st.hide&&!open['m'+t.id];return st.hide&&!open[t.id];}
+function frame2(a,b){if(!b||a.k!=='p'){if(a.k==='p')frame([a.b],a.n);else focus(a);return;}const d=a.n.clone().add(b.n);if(d.lengthSq()<.1)d.copy(a.n);frame([...new Set([a.b,b.b])],d);}
 const v3=new THREE.Vector3(),rc=new THREE.Raycaster();let occT=0;
 function occl(){const vis=Object.values(bones).filter(b=>b.visible);const pos=cam.position;
   for(const m of pins.children){const t=m.userData.t;const dir=t.v.clone().sub(pos);const d=dir.length();rc.set(pos,dir.normalize());rc.far=d-.006;
@@ -459,6 +463,9 @@ panel.onclick=e=>{const g=e.target.closest('[data-g]');if(g){st.grp=+g.dataset.g
     if(st.move){st.moveT=t.id;render();focus(t);return;}
     if(st.view==='list'){st.view='look';const gi=UNITS[st.unit].groups.findIndex(([,ids])=>ids.split(' ').includes(t.k==='p'?t.b:t.ids[0]));st.grp=gi;applyGroup(false);render();}
     if(t.k==='p'){open['f'+t.id]=true;hlT=t;}focus(t);buildPins();toStage();return;}
+  const see=e.target.closest('[data-see]');if(see){const T=terms(),t=T[+see.dataset.see];st.rv=t;st.rw=see.dataset.sw!=null?T[+see.dataset.sw]:null;Q=null;
+    const need=[t.b,...(t.ids||[]),st.rw&&st.rw.b].filter(Boolean);if(need.some(i=>bones[i]&&!bones[i].visible))st.grp=-1;
+    for(const k in bones){bones[k].scale.x=1;}selB=t.k==='p'?null:t.ids[0];applyGroup(false);star.visible=false;paint();buildPins();frame2(t,st.rw);render();toStage();return;}
   const py=e.target.closest('[data-py]');if(py){st.py=py.dataset.py;LS.set('py',st.py);startQuiz();applyGroup(false);render();return;}
   const pi=e.target.closest('[data-pi]');if(pi){pGo(+pi.dataset.pi);return;}
   const qm=e.target.closest('[data-qm]');if(qm){st.qm=qm.dataset.qm;LS.set('qm',st.qm);startQuiz();applyGroup(false);render();return;}
@@ -491,7 +498,7 @@ function musFrame(M){const P=buildMP(M).filter(t=>t.v);if(!P.length)return;const
   const r=Math.max(70/(meta.s||100),...P.map(t=>t.v.distanceTo(c)));
   const vf=THREE.MathUtils.degToRad(cam.fov/2),hf=Math.atan(Math.tan(vf)*cam.aspect);
   flyTo(c,c.clone().addScaledVector(n,r*1.45/Math.sin(Math.min(vf,hf))));}
-function startQuiz(only){tapG.clear();
+function startQuiz(only){tapG.clear();st.rv=st.rw=null;
   if(!only&&st.qm==='exam'&&st.py!=='r'&&PAST[st.py]){QS=null;Q=null;pGo(LS.get('pi:'+st.py,0));return;}
   if(st.qm==='mus'&&st.grp>=0){st.grp=-1;applyGroup(true);}
   QS=st.qm==='card'?null:{n:0,items:[],total:only?only.length:(st.qm==='exam'?XN:10),score:0,wrong:[],done:false,only:only?shuf(only):null};
@@ -517,9 +524,9 @@ function makeQ(spec){
   const t=spec?spec.t:wpick(P,tkey,Q&&Q.t);const q={mode,t,key:tkey(t),shown:false,hint:false};
   if(mode==='name'){const all=terms().filter(x=>x.k===t.k&&x.t!==t.t);
     const near=shuf(all.filter(x=>t.k==='p'?x.b===t.b:x.sec===t.sec)),far=shuf(all);
-    q.choices=shuf([{l:t.t,r:t.r,ok:true},...choicesFrom(t,[...near,...far],x=>x.t).map(x=>({l:x.t,r:x.r}))]);}
+    q.choices=shuf([{l:t.t,r:t.r,ok:true},...choicesFrom(t,[...near,...far],x=>x.t).map(x=>({l:x.t,r:x.r,t:x}))]);}
   return q;}
-function nextQ(){tapG.clear();
+function nextQ(){tapG.clear();st.rv=st.rw=null;
   if(QS&&QS.n>=QS.total){QS.done=true;Q=null;paint();buildPins();return;}
   const spec=QS&&QS.only?QS.only[QS.n]:null;Q=makeQ(spec);if(!Q){applyGroup(false);return;}
   paint();
@@ -529,7 +536,7 @@ function nextQ(){tapG.clear();
   else if(Q.t.k==='p')focus(Q.t);else frame(Q.t.ids);}
 function record(ok){if(!QS)return;QS.n++;if(ok)QS.score++;else QS.wrong.push(Q.mode==='mus'?{mode:'mus',M:Q.M,sub:Q.sub}:{mode:Q.mode,t:Q.t});
   prog[Q.key]=ok?2:1;LS.set('prog:'+st.unit,prog);}
-function answer(i){if(!Q||Q.shown)return;Q.pick=i;Q.shown=true;Q.ok=!!Q.choices[i].ok;record(Q.ok);
+function answer(i){if(!Q||Q.shown)return;Q.pick=i;Q.shown=true;Q.ok=!!Q.choices[i].ok;const pt=Q.choices[i].t;Q.wp=!Q.ok&&pt&&pt.k==='p'&&pt.v&&bones[pt.b]&&bones[pt.b].visible?pt:null;record(Q.ok);if(Q.wp&&QS)QS.wrong[QS.wrong.length-1].pk=Q.wp;if(Q.wp)frame2(Q.t,Q.wp);
   if(Q.mode==='mus'&&Q.sub!=='which')musFrame(Q.M);buildPins();render();}
 function reveal(){if(!Q)return;if(Q.mode==='card'){Q.shown=true;buildPins();render();return;}
   if(Q.mode==='find'&&!Q.shown){Q.shown=true;Q.ok=false;record(false);focus(Q.t);buildPins();render();}}
@@ -557,7 +564,7 @@ function quizPanel(grpChips){
   if(QS&&QS.done){const pc=Math.round(QS.score/QS.total*100);
     const msg=pc===100?'全問正解！':pc>=80?'よくできました':pc>=50?'あと少し':'くり返して覚えましょう';
     panel.innerHTML=`<h2>クイズ</h2>${modes}${chips}<div class="res"><div class="sc"><b>${QS.score}</b> / ${QS.total}</div><div class="msg">${msg}</div><div class="bar"><i style="width:${pc}%"></i></div></div>
-     ${QS.wrong.length?`<h3 class="mg">間違えた問題</h3><ul class="wl">${QS.wrong.map(w=>`<li>${w.mode==='mus'?`${furi(w.M.t,w.M.r)}<span>${w.sub==='which'?'範囲から筋':w.sub==='o'?'起始':'停止'}</span>`:`${furi(w.t.t,w.t.r)}<span>${w.t.k==='p'?esc(boneJa(w.t.b)):w.t.k==='j'?'関節':'骨'}</span>`}</li>`).join('')}</ul>`:''}
+     ${QS.wrong.length?`<h3 class="mg">間違えた問題</h3><ul class="wl">${QS.wrong.map(w=>`<li>${w.mode==='mus'?`${furi(w.M.t,w.M.r)}<span>${w.sub==='which'?'範囲から筋':w.sub==='o'?'起始':'停止'}</span>`:`<div>${furi(w.t.t,w.t.r)}${w.pk?`<div class="you" style="font-size:12px">あなたの答え：${esc(w.pk.t)}</div>`:''}</div><span class="wv"><span>${w.t.k==='p'?esc(boneJa(w.t.b)):w.t.k==='j'?'関節':'骨'}</span><button class="see" data-see="${w.t.id}"${w.pk?` data-sw="${w.pk.id}"`:''}>位置を見る</button></span>`}</li>`).join('')}</ul>`:''}
      <div class="row">${QS.wrong.length?'<button class="btn big red" data-a="retry">間違えた問題だけ</button>':''}<button class="btn big${QS.wrong.length?'':' red'}" data-a="again">もう一度（10問）</button></div>`;return;}
   if(!Q){panel.innerHTML=`<h2>クイズ</h2>${modes}${chips}<p class="hint">この範囲には問題がありません。上で骨をえらび直してください。</p>`;return;}
   const head=QS?`<div class="qp"><span>第 ${QS.n+(Q.shown?0:1)} / ${QS.total} 問</span><span>${Q.mode==='exam'?'得点 '+xScore()[0]+' / '+xScore()[1]:'正解 '+QS.score}</span></div><div class="bar"><i style="width:${(QS.n/QS.total)*100}%"></i></div>`:'';
@@ -699,7 +706,8 @@ function xJudge(s){const v=(s.v||'').trim();if(!v)return false;
   let rest=s.en?enz(v):nz(v),f=0;
   for(const al of s.items){const a=al.map(x=>s.en?enz(x):nz(x)).filter(x=>x&&rest.includes(x)).sort((p,q)=>q.length-p.length)[0];if(a){rest=rest.replace(a,'');f++;}}
   return s.kind==='any'?f>0:f===s.items.length;}
-function xCheck(){if(!Q||Q.mode!=='exam'||Q.shown)return;Q.subs.forEach(s=>{s.ok=xJudge(s);});Q.shown=true;Q.left=Math.max(0,Math.round(st.xt-(performance.now()-Q.t0)/1000));
+function xCheck(){if(!Q||Q.mode!=='exam'||Q.shown)return;Q.subs.forEach(s=>{s.ok=xJudge(s);});
+  {const s=Q.subs[0];if(s&&s.kind==='name'&&!s.ok&&!s.en&&s.v){const w=terms().find(x=>x.k==='p'&&x!==Q.t&&x.v&&nz(x.t)===nz(s.v)&&bones[x.b]&&(bones[x.b].visible||Q.iso&&Q.iso.includes(x.b)));if(w&&bones[w.b].visible){Q.wp=w;s.wt=w;}}}Q.shown=true;Q.left=Math.max(0,Math.round(st.xt-(performance.now()-Q.t0)/1000));
   if(QS){QS.n++;QS.items.push(Q);}const ok=Q.subs.every(s=>s.ok);prog[Q.key]=ok?2:1;LS.set('prog:'+st.unit,prog);buildPins();render();
   const nb=panel.querySelector('[data-a=next]');if(nb&&matchMedia('(hover:hover)').matches)nb.focus();}
 function xScore(){let a=0,b=0;for(const q of QS.items)for(const s of q.subs){b++;if(s.ok)a++;}return [a,b];}
@@ -720,7 +728,7 @@ function xPanel(head){const q=Q,one=q.subs.length===1;
    <div class="row">${q.shown?`<button class="btn big red" data-a="next">${QS&&QS.n>=QS.total?'結果を見る':'次の問題'} <span class="kb">Enter</span></button>`:`<button class="btn big red" data-a="xcheck">答え合わせ <span class="kb">Enter</span></button><button class="btn" data-a="xcheck">わからない</button>`}</div>`;}
 function xResult(modes,chips){const [a,b]=xScore();const pc=b?Math.round(a/b*100):0;const full=QS.items.filter(q=>q.subs.every(s=>s.ok)).length;
   const msg=pc>=90?'本番もこの調子で！':pc>=70?'合格ライン。間違いを見直しましょう':pc>=50?'あと少し':'くり返して覚えましょう';
-  const li=QS.items.map((q,i)=>`<li class="${q.subs.every(s=>s.ok)?'ok':''}"><span class="xn">${i+1}</span><div>${q.subs.map(s=>`<div><b class="xm ${s.ok?'ok':'ng'}">${s.ok?'○':'×'}</b> ${esc(s.q)}：<span class="xk">${s.r?furi(s.ans,s.r):esc(s.ans)}</span>${!s.ok&&s.v?`<span class="you">（あなた：${esc(s.v)}）</span>`:''}</div>`).join('')}</div></li>`).join('');
+  const li=QS.items.map((q,i)=>`<li class="${q.subs.every(s=>s.ok)?'ok':''}"><span class="xn">${i+1}</span><div>${q.subs.every(s=>s.ok)?'':`<button class="btn see" data-see="${q.t.id}"${q.wp?` data-sw="${q.wp.id}"`:''}>正解の位置を見る</button>`}${q.subs.map(s=>`<div><b class="xm ${s.ok?'ok':'ng'}">${s.ok?'○':'×'}</b> ${esc(s.q)}：<span class="xk">${s.r?furi(s.ans,s.r):esc(s.ans)}</span>${!s.ok&&s.v?`<span class="you">（あなた：${esc(s.v)}）</span>`:''}</div>`).join('')}</div></li>`).join('');
   return `<h2>クイズ</h2>${modes}${chips}<div class="res"><div class="sc"><b>${a}</b> / ${b} 点</div><div class="msg">${msg}</div><div class="stat">${QS.total}問中 ${full}問が完答（${pc}%）</div><div class="bar"><i style="width:${pc}%"></i></div></div>
    <h3 class="mg">答案</h3><ol class="xr">${li}</ol>
    <div class="row">${QS.items.some(q=>!q.subs.every(s=>s.ok))?'<button class="btn big red" data-a="retry">間違えた問題だけ</button>':''}<button class="btn big" data-a="again">もう一度（${XN}問）</button></div>`;}
