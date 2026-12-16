@@ -143,6 +143,7 @@ body{--fz:1}body.fz1{--fz:1.25}body.fz2{--fz:1.55}
 .pq{font-size:calc(16px*var(--fz));font-weight:700;line-height:1.7}.pa{font-size:calc(22px*var(--fz));font-weight:900;color:var(--red);line-height:1.9;min-height:1.6em}.pa.hid{color:light-dark(#c9c0b2,#55504a)}
 .pl.one .pq{display:none}.pnote{font-size:calc(13px*var(--fz));color:var(--mute);margin:8px 0 0;line-height:1.7}.no3{color:#a5671b}
 .pmk{margin-left:auto;font-weight:900;font-size:20px}.pmk.ok{color:#1f9d55}.pmk.ng{color:var(--red)}
+.pest{font-size:calc(13px*var(--fz));background:light-dark(#fff4df,#3a2f1a);color:light-dark(#8a5a12,#e8c27a);border-radius:10px;padding:8px 10px;margin:8px 0;line-height:1.7}
 .pnav .btn{min-height:38px;font-size:14px}.pg2{margin-top:10px}.pg2 summary{cursor:pointer;font-weight:700;padding:6px 0}
 .pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}.pgr button{font:inherit;font-weight:700;min-height:38px;border-radius:8px;border:1px solid light-dark(#ddd5c8,#3a352e);background:var(--card);color:inherit;cursor:pointer}
 .pgr button.ok{background:#e3f4ea;color:#1f7a45;border-color:#9fd5b5}.pgr button.ng{background:#fbe5e5;color:#b3202a;border-color:#eeaaaa}.pgr button.cur{outline:3px solid #2b6cff;outline-offset:1px}
@@ -901,6 +902,48 @@ const PAST={
 [59,'lower:恥骨櫛',[['この部分（★）の名前','恥骨櫛']]],
 [60,'',[['（実技）橈骨と尺骨で橈尺関節を作り、回内・回外を再現せよ','切痕を合わせて橈骨を尺骨のまわりに回す']],'実技は筆記1題の4倍の配点'],
 ]},
+'2014':{n:'2014年度',est:1,c:[
+[2,'lower:膝蓋骨/b',[['この骨の名前','patella（膝蓋骨）']]],
+[3,'lower:大腿骨/b',[['この骨の名前','femur（大腿骨）']]],
+[5,'upper:上腕骨滑車',[['この部分の名前','上腕骨滑車'],['ここと関節をつくる骨の名前','ulna（尺骨）']]],
+[7,'upper:滑車切痕',[['矢印の部分の名前','滑車切痕']]],
+[8,'skull:上眼窩裂',[['この穴の名前','上眼窩裂'],['ここを通るもの','眼神経・動眼神経・滑車神経・外転神経']]],
+[9,'',[['この骨の名前','頸椎（cervical vertebra）']]],
+[10,'',[['この骨の名前','sternum（胸骨）'],['緑色の部分の名前','胸骨柄']]],
+[11,'skull:篩骨/b',[['この骨の名前','ethmoid（篩骨）']]],
+[12,'lower:岬角',[['この骨の名前','sacrum（仙骨）'],['図の青色の部分全体の名前','岬角']]],
+[13,'',[['この骨の名前','atlas（環椎）']]],
+[14,'skull:正円孔',[['この穴の名前','正円孔'],['この穴を通るもの','上顎神経']]],
+[15,'upper:大結節',[['矢印の部分の名前','大結節']]],
+[17,'skull:顎舌骨筋線',[['赤い線の名前','顎舌骨筋線']]],
+[18,'',[['矢印の部分（胸椎）の名前','棘突起']]],
+[19,'lower:踵骨/b',[['緑色の骨の名前','calcaneus（踵骨）']]],
+[21,'upper:尺骨/b',[['この骨の名前','ulna（尺骨）']]],
+[24,'',[['この骨の名前','axis（軸椎）']]],
+[25,'skull:鶏冠',[['矢印の部分の名前','鶏冠']]],
+[26,'skull:矢状縫合',[['矢印の縫合の名前','矢状縫合']]],
+[28,'lower:腓骨/b',[['この骨の名前','fibula（腓骨）']]],
+[30,'lower:分界線',[['この線の名前','分界線'],['その下の空間の名前','小骨盤']]],
+[31,'skull:頭頂骨/b',[['緑色の骨の名前','parietal bone（頭頂骨）']]],
+[32,'',[['この穴（蝶形骨）の名前','翼突管']]],
+[33,'',[['この部分（胸骨）の名前','胸骨角'],['ここにつく肋骨は何番目のものか','第2肋骨']]],
+[34,'skull:側頭骨/b',[['この骨の名前','temporal bone（側頭骨）']]],
+[35,'lower:内果',[['矢印の部分の名前','内果']]],
+[38,'upper:基節骨/b',[['図の緑色の骨の名前（日本語でよい）','基節骨']]],
+[42,'skull:蝶形骨/b',[['この骨の名前','sphenoid（蝶形骨）']]],
+[43,'skull:頰骨/b',[['この骨の名前','zygomatic bone（頰骨）']]],
+[45,'skull:頸静脈孔',[['この部分の名前','頸静脈孔'],['ここを通る3つの神経','舌咽神経・迷走神経・副神経']]],
+[46,'skull:卵円孔',[['この穴の名前','卵円孔'],['ここを通るもの','下顎神経']]],
+[47,'skull:蝶形骨翼状突起',[['赤色の部分の名前','翼状突起外側板'],['ここから起こる筋','外側翼突筋（内側面からは内側翼突筋）']]],
+[49,'skull:上眼窩裂',[['この穴の名前','上眼窩裂'],['ここを通るもの（4つ）','眼神経・動眼神経・滑車神経・外転神経']]],
+[50,'lower:脛骨粗面',[['矢印の部分の名前','脛骨粗面']]],
+[51,'upper:鎖骨/b',[['この骨の名前','clavicle（鎖骨）'],['右か左か','{LR}']]],
+[53,'lower:小転子',[['この部分の名前','小転子']]],
+[55,'skull:下顎管',[['この管の名前','下顎管'],['ここを通る神経','下歯槽神経']]],
+[56,'lower:粗線',[['大腿骨の図の9番の部分の名前','粗線']]],
+[57,'skull:筋突起',[['赤い部分の名前','筋突起'],['ここに付着する筋','側頭筋']]],
+[58,'',[['矢印の空洞の名前','前頭洞']]],
+]},
 '2015':{n:'2015年度',c:[
 [1,'lower:殿筋粗面',[['この部分の名称','殿筋粗面'],['ここにつく筋','大殿筋']]],
 [2,'lower:坐骨枝',[['この部分の名称','坐骨恥骨枝']]],
@@ -968,7 +1011,7 @@ const PAST={
 [2,'skull:大錐体神経溝',[['★の溝の名前','大錐体神経溝'],['ここを通る神経の最終的な役割','涙腺から涙を分泌させる']],'2014年度再試で初めて出題'],
 [3,'skull:小錐体神経溝',[['★の溝の名前','小錐体神経溝'],['ここを通る神経の最終的な役割','耳下腺から唾液を分泌させる']],'大錐体神経が出たので出題の可能性あり'],
 ]}};
-const PY=[['r','ランダム'],['2023','2023'],['2020','2020'],['2016','2016'],['2015','2015'],['cau','要注意']];
+const PY=[['r','ランダム'],['2023','2023'],['2020','2020'],['2016','2016'],['2015','2015'],['2014','2014'],['cau','要注意']];
 let pTok=0;
 function pRef(s){if(!s)return null;const m=s.match(/^(\w+):([^/@]+)(?:\/(\w))?(?:@(\w+))?$/);return m?{u:m[1],n:m[2],k:m[3],b:m[4]}:null;}
 const pDeck=()=>PAST[st.py];
@@ -997,13 +1040,14 @@ function rubyAns(s){if(!RD){RD={};for(const u in TERMS)for(const t of TERMS[u].t
 function pPanel(){const D=pDeck(),pp=pProg(),N=D.c.length;
   const nOk=D.c.filter(c=>pp[c[0]]===2).length,nNg=D.c.filter(c=>pp[c[0]]===1).length;
   const grid=`<details class="pg2"${st.pgOpen?' open':''}><summary>問題一覧（○ ${nOk}　× ${nNg}　未 ${N-nOk-nNg}）</summary><div class="pgr">${D.c.map((c,i)=>`<button data-pi="${i}" class="${pp[c[0]]===2?'ok':pp[c[0]]===1?'ng':''}${i===st.pi?' cur':''}" aria-label="第${c[0]}問">${c[0]}</button>`).join('')}</div></details>`;
-  const head=`<div class="qp"><span>${esc(D.n)}　${(st.pi||0)+1} / ${N} 枚目</span><span>○ ${nOk}　× ${nNg}</span></div><div class="bar"><i style="width:${nOk/N*100}%"></i></div>`;
+  const est=D.est?'<p class="pest">2014年度は再現資料に解答がないため、すべて推定の解答です（番号はスライドの順番）。図の番号だけで問題文が読み取れない問題などは除いています。</p>':'';
+  const head=est+`<div class="qp"><span>${esc(D.n)}　${(st.pi||0)+1} / ${N} 枚目</span><span>○ ${nOk}　× ${nNg}</span></div><div class="bar"><i style="width:${nOk/N*100}%"></i></div>`;
   if(!Q||Q.mode!=='past')return head+'<p class="hint">読み込んでいます…</p>'+grid;
   const c=Q.c,one=c[2].length===1,mk=pp[c[0]];
   const li=c[2].map(([q,a],k)=>`<li><div class="pq">${one?'':`（${k+1}）`}${esc(q)}</div><div class="pa${Q.shown?'':' hid'}">${Q.shown?rubyAns(pAns(a)):'？'}</div></li>`).join('');
   const nt=Q.t?(Q.X?'3Dの★の部分を見て答えます（回して確かめられます）':'3Dで色のついた骨を見て答えます'):'<span class="no3">この問題の骨・部位（椎骨・肋骨・胸骨・空洞など）は3Dモデルにないので、問題文だけで答えます</span>';
   return `${head}<div class="pcard${Q.shown?' open':''}" data-a="pshow"><div class="xh"><span class="xn">${c[0]}.</span><span class="xq">${one?esc(c[2][0][0])+(/[かよ？]$/.test(c[2][0][0])?'。':'を答えよ。'):'以下の問に答えよ。'}</span>${mk?`<span class="pmk ${mk===2?'ok':'ng'}">${mk===2?'○':'×'}</span>`:''}</div>
-   <ol class="pl${one?' one':''}">${li}</ol>${Q.shown&&c[3]?`<p class="pnote">※ ${esc(c[3])}</p>`:''}</div>
+   <ol class="pl${one?' one':''}">${li}</ol>${Q.shown&&(c[3]||D.est)?`<p class="pnote">※ ${esc(c[3]||'推定の解答です')}</p>`:''}</div>
    <p class="hint">${nt}</p>
    <div class="row">${Q.shown?`<button class="btn big" data-a="png">× まだ</button><button class="btn big red" data-a="pok">○ 覚えた</button>`:`<button class="btn big red" data-a="pshow">答えを見る <span class="kb">Space</span></button>`}</div>
    <div class="row pnav"><button class="btn" data-a="pprev">← 前</button><button class="btn" data-a="pnext">次 →</button><button class="btn${st.pf?' on':''}" data-a="pf">${st.pf?'×と未だけ：オン':'×と未だけ'}</button><button class="btn" data-a="pclr">記録を消す</button></div>
