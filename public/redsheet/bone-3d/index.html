@@ -138,6 +138,15 @@ footer a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 body{--fz:1}body.fz1{--fz:1.25}body.fz2{--fz:1.55}
 .it .k{font-size:calc(16px*var(--fz))}
+.pcard{border:2px solid var(--line,#ddd);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card);cursor:pointer}.pcard.open{cursor:default;border-color:var(--red)}
+.pl{margin:8px 0 0;padding:0;list-style:none}.pl li{padding:6px 0;border-top:1px dashed light-dark(#ddd5c8,#3a352e)}.pl li:first-child{border-top:0}
+.pq{font-size:calc(16px*var(--fz));font-weight:700;line-height:1.7}.pa{font-size:calc(22px*var(--fz));font-weight:900;color:var(--red);line-height:1.9;min-height:1.6em}.pa.hid{color:light-dark(#c9c0b2,#55504a)}
+.pl.one .pq{display:none}.pnote{font-size:calc(13px*var(--fz));color:var(--mute);margin:8px 0 0;line-height:1.7}.no3{color:#a5671b}
+.pmk{margin-left:auto;font-weight:900;font-size:20px}.pmk.ok{color:#1f9d55}.pmk.ng{color:var(--red)}
+.pnav .btn{min-height:38px;font-size:14px}.pg2{margin-top:10px}.pg2 summary{cursor:pointer;font-weight:700;padding:6px 0}
+.pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}.pgr button{font:inherit;font-weight:700;min-height:38px;border-radius:8px;border:1px solid light-dark(#ddd5c8,#3a352e);background:var(--card);color:inherit;cursor:pointer}
+.pgr button.ok{background:#e3f4ea;color:#1f7a45;border-color:#9fd5b5}.pgr button.ng{background:#fbe5e5;color:#b3202a;border-color:#eeaaaa}.pgr button.cur{outline:3px solid #2b6cff;outline-offset:1px}
+.seg.py{margin-top:6px}.seg.py button{min-height:36px;font-size:13px}
 .xo{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.xo .btn{min-height:38px;font-size:14px}
 .xh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:900;font-size:calc(18px*var(--fz))}
 .xh .xn{color:var(--red);font-size:1.3em}
@@ -180,7 +189,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('b3d:'+k);return v?JSON.pars
 const UNITS={lower:{name:'下肢の骨',sub:'骨学実習 第3回',groups:[['骨盤','hipR hipL sacrum'],['寛骨','hipR'],['大腿骨','femur'],['脛骨・腓骨','tibia fibula'],['膝蓋骨','patella'],['足の骨','talus calc navic cuboid cunM cunI cunL mt1 mt2 mt3 mt4 mt5 tp1 tp2 tp3 tp4 tp5 tm2 tm3 tm4 tm5 td1 td2 td3 td4 td5']]},
  upper:{name:'上肢の骨',sub:'骨学実習 第2回',groups:[['鎖骨','clav'],['肩甲骨','scap'],['上腕骨','hum'],['橈骨・尺骨','rad uln'],['手の骨','scaph lun triq pisi trpm trpd capi ham mc1 mc2 mc3 mc4 mc5 fp1 fp2 fp3 fp4 fp5 fm2 fm3 fm4 fm5 fd1 fd2 fd3 fd4 fd5']]},
  skull:{name:'頭蓋骨',sub:'骨学実習 第4回',groups:[['頭蓋','front parR parL occ tempR tempL sphen ethm maxR maxL nasR nasL zygR zygL lacR lacL palR palL concR concL vomer'],['下顎骨','mand'],['前頭骨','front'],['頭頂骨','parR parL'],['後頭骨','occ'],['側頭骨','tempR tempL'],['蝶形骨','sphen'],['篩骨','ethm'],['上顎骨','maxR maxL'],['顔面の小さな骨','nasR nasL zygR zygL lacR lacL palR palL concR concL vomer']]}};
-const st={qm:LS.get('qm','exam'),xt:LS.get('xt',60),fz:LS.get('fz',1),disp:LS.get('disp','all'),listOpen:matchMedia('(min-width:881px)').matches||!!LS.get('move',0),unit:LS.get('unit','lower'),view:'look',furi:LS.get('furi',true),hide:true,grp:-1,clip:false,move:false,all:true};
+const st={py:LS.get('py','2023'),pf:LS.get('pf',false),pi:0,qm:LS.get('qm','exam'),xt:LS.get('xt',60),fz:LS.get('fz',1),disp:LS.get('disp','all'),listOpen:matchMedia('(min-width:881px)').matches||!!LS.get('move',0),unit:LS.get('unit','lower'),view:'look',furi:LS.get('furi',true),hide:true,grp:-1,clip:false,move:false,all:true};
 let TERMS,meta,bones={},open={},prog={},moved={},Q=null,mus=null,selB=null,fly=null;
 // ---------- three
 const stage=$('#stage'),labels=$('#labels'),arrows=$('#arrows');
@@ -243,7 +252,7 @@ function setRegions(list){
   rgG.children.forEach(m=>{m.raycast=()=>{};});}
 function regionFocus(){const ids=new Set(visIds());let L=[];
   if(st.view==='quiz'&&Q){if(Q.mode==='mus'){if(Q.sub==='which'||Q.shown)L=buildMP(Q.M).map(t=>[t,t.k==='o'?2:1]);}
-    else if(Q.mode==='exam'){if(Q.shown&&Q.t.k==='p')L=[[Q.t,1]];}
+    else if(Q.mode==='exam'||Q.mode==='past'){if(Q.shown&&Q.t&&Q.t.k==='p')L=[[Q.t,1]];}
     else if(Q.t.k==='p'&&(Q.mode!=='find'||Q.shown))L=[[Q.t,1]];}
   else if(st.view==='mus'){if(mus)L=mus._P.map(t=>[t,t.k==='o'?2:1]);}
   else if(hlT&&hlT.k==='p'&&ids.has(hlT.b))L=[[hlT,1]];
@@ -289,14 +298,14 @@ const visIds=()=>st.grp<0?Object.keys(bones):UNITS[st.unit].groups[st.grp][1].sp
 // ---------- scene state
 function applyGroup(reframe){
   const ids=new Set(visIds());const sk=st.unit==='skull';
-  const xq=st.view==='quiz'&&Q&&Q.mode==='exam'?Q:null,jq=st.view==='quiz'&&Q&&Q.mode!=='exam'&&Q.t&&Q.t.k==='j'?Q.t:null;
+  const xq=st.view==='quiz'&&Q&&(Q.mode==='exam'||Q.mode==='past'&&Q.X)?Q:null,jq=st.view==='quiz'&&Q&&Q.mode!=='exam'&&Q.t&&Q.t.k==='j'?Q.t:null;
   for(const k in bones){const on=xq&&xq.iso?xq.iso.includes(k):xq&&xq.ctx?xq.ctx.includes(k):(ids.has(k)||!!(jq&&jq.ids.includes(k)))&&!(xq&&xq.hide.includes(k));bones[k].visible=on;bones[k].scale.x=xq&&xq.mirror&&on?-1:1;}
-  star.visible=!!(xq&&xq.star);if(star.visible)star.position.copy(xq.star);
+  rgG.scale.x=xq&&xq.mirror?-1:1;star.visible=!!(xq&&xq.star);if(star.visible)star.position.copy(xq.star);
   CLIP.constant=99;
   if((st.clip||xq&&xq.clip)&&sk){const bx=new THREE.Box3();['front','parR','parL','occ'].forEach(k=>bx.expandByObject(bones[k]));CLIP.constant=bx.min.y+(bx.max.y-bx.min.y)*.5;}
   paint();buildPins();if(reframe)frame([...ids]);
 }
-function paint(){const qt=st.view==='quiz'&&Q&&Q.t&&Q.t.k!=='p'&&Q.mode!=='exam'?Q.t:null,qIds=qt?new Set(qt.ids):null;
+function paint(){const qt=st.view==='quiz'&&Q&&Q.t&&Q.t.k!=='p'&&Q.mode!=='exam'&&!(Q.mode==='past'&&Q.t.k!=='j')?Q.t:null,qIds=qt?new Set(qt.ids):null;
   const sB=qt&&qt.k==='j'?new Set(qt.ids.slice(JSIDE[qt.t]||1)):null;
   for(const k in bones){const m=bones[k].material;m.color.set(qIds?(qIds.has(k)?(sB&&sB.has(k)?SEL2:SEL):DIM):(selB===k?SEL:BONE));}}
 function frame(ids,dir){const bx=new THREE.Box3();ids.forEach(i=>bones[i]&&bx.expandByObject(bones[i]));if(bx.isEmpty())return;const c=bx.getCenter(new THREE.Vector3()),r=bx.getSize(new THREE.Vector3()).length()/2;
@@ -310,7 +319,7 @@ $('#views').onclick=e=>{const b=e.target.closest('[data-vw]');if(!b)return;const
 // ---------- pins & labels
 let shown=[];
 function pinList(full){const ids=new Set(visIds());let T=terms().filter(t=>t.k==='p'&&ids.has(t.b));
-  if(st.view==='quiz'){if(!Q||Q.mode==='exam')return[];if(Q.mode==='mus')return Q.shown?buildMP(Q.M).filter(t=>t.v&&ids.has(t.b)):[];
+  if(st.view==='quiz'){if(!Q||Q.mode==='exam'||Q.mode==='past')return[];if(Q.mode==='mus')return Q.shown?buildMP(Q.M).filter(t=>t.v&&ids.has(t.b)):[];
     T=Q.t.k==='p'&&(Q.mode!=='find'||Q.shown)?[Q.t]:[];}
   if(st.view==='mus'){if(!mus)return[];T=mus._P.filter(t=>t.v&&ids.has(t.b));}
   if(st.view==='look'&&!st.move&&!full){if(st.disp==='none'||st.disp==='color')T=[];else if(st.disp==='one')T=hlT&&T.includes(hlT)?[hlT]:[];}
@@ -425,7 +434,7 @@ function render(){placePanel();document.body.dataset.view=st.view;
     <details class="dl" id="dl"${st.listOpen?' open':''}><summary>部位の一覧</summary>
     <div class="list">${T.map(t=>`<button class="it${prog[t.t+'@'+t.b]===1?' weak':''}" data-go="${t.id}"><span class="tag">${esc(boneJa(t.b))}</span><span class="k${isHidden(t)?' hid':''}">${furi(t.t,t.r)}</span>${st.move&&st.moveT===t.id?' ← 動かす':''}</button>`).join('')}</div></details>`;
     $('#dl').ontoggle=e=>{st.listOpen=e.target.open;};}
-  if(st.view==='quiz')quizPanel(grpChips);
+  if(st.view==='quiz'){quizPanel(grpChips);const pg=panel.querySelector('.pg2');if(pg)pg.ontoggle=e=>{st.pgOpen=e.target.open;};}
   if(st.view==='mus')musPanel();
   if(st.view==='list')listPanel();
 }
@@ -449,9 +458,11 @@ panel.onclick=e=>{const g=e.target.closest('[data-g]');if(g){st.grp=+g.dataset.g
     if(st.move){st.moveT=t.id;render();focus(t);return;}
     if(st.view==='list'){st.view='look';const gi=UNITS[st.unit].groups.findIndex(([,ids])=>ids.split(' ').includes(t.k==='p'?t.b:t.ids[0]));st.grp=gi;applyGroup(false);render();}
     if(t.k==='p'){open['f'+t.id]=true;hlT=t;}focus(t);buildPins();toStage();return;}
+  const py=e.target.closest('[data-py]');if(py){st.py=py.dataset.py;LS.set('py',st.py);startQuiz();applyGroup(false);render();return;}
+  const pi=e.target.closest('[data-pi]');if(pi){pGo(+pi.dataset.pi);return;}
   const qm=e.target.closest('[data-qm]');if(qm){st.qm=qm.dataset.qm;LS.set('qm',st.qm);startQuiz();applyGroup(false);render();return;}
   const ch=e.target.closest('[data-c]');if(ch){answer(+ch.dataset.c);return;}
-  const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a;if(k==='show')reveal();if(k==='ok'||k==='ng'){prog[Q.key]=k==='ok'?2:1;LS.set('prog:'+st.unit,prog);nextQ();applyGroup(false);render();}if(k==='skip'||k==='next'){nextQ();applyGroup(false);render();}if(k==='hint'){Q.hint=true;render();}
+  const a=e.target.closest('[data-a]');if(a){const k=a.dataset.a;if(pAct(k))return;if(k==='show')reveal();if(k==='ok'||k==='ng'){prog[Q.key]=k==='ok'?2:1;LS.set('prog:'+st.unit,prog);nextQ();applyGroup(false);render();}if(k==='skip'||k==='next'){nextQ();applyGroup(false);render();}if(k==='hint'){Q.hint=true;render();}
     if(k==='xcheck')xCheck();
     if(k==='xt'){st.xt=XT[(XT.indexOf(st.xt)+1)%XT.length];LS.set('xt',st.xt);if(Q)Q.t0=performance.now();render();}
     if(k==='again'){startQuiz();applyGroup(false);render();}if(k==='retry'){startQuiz(st.qm==='exam'?QS.items.filter(q=>!q.subs.every(s=>s.ok)).map(q=>({mode:'exam',t:q.t})):QS.wrong);applyGroup(false);render();}return;}
@@ -480,6 +491,7 @@ function musFrame(M){const P=buildMP(M).filter(t=>t.v);if(!P.length)return;const
   const vf=THREE.MathUtils.degToRad(cam.fov/2),hf=Math.atan(Math.tan(vf)*cam.aspect);
   flyTo(c,c.clone().addScaledVector(n,r*1.45/Math.sin(Math.min(vf,hf))));}
 function startQuiz(only){tapG.clear();
+  if(!only&&st.qm==='exam'&&st.py!=='r'&&PAST[st.py]){QS=null;Q=null;pGo(LS.get('pi:'+st.py,0));return;}
   if(st.qm==='mus'&&st.grp>=0){st.grp=-1;applyGroup(true);}
   QS=st.qm==='card'?null:{n:0,items:[],total:only?only.length:(st.qm==='exam'?XN:10),score:0,wrong:[],done:false,only:only?shuf(only):null};
   Q=null;nextQ();}
@@ -537,7 +549,9 @@ function qSent(t,shown){return t.s?esc(t.s).replace(new RegExp(esc(t.t).replace(
 function quizPanel(grpChips){
   const modes=`<div class="seg" role="group" aria-label="クイズの種類">${QM.map(([k,n])=>`<button data-qm="${k}" class="${st.qm===k?'on':''}" aria-pressed="${st.qm===k}">${n}</button>`).join('')}</div>`;
   const chips=st.qm==='mus'?'':grpChips;
-  const xo=st.qm==='exam'?`<div class="xo"><button class="btn" data-a="xt">制限時間：${st.xt?st.xt+'秒':'なし'}</button><span class="hint">本番と同じく★を見て、名称などを書いて答えます</span></div>`:'';
+  const pys=st.qm==='exam'?`<div class="seg py" role="group" aria-label="出題">${PY.map(([k,n])=>`<button data-py="${k}" class="${st.py===k?'on':''}" aria-pressed="${st.py===k}">${n}</button>`).join('')}</div>`:'';
+  if(st.qm==='exam'&&st.py!=='r'&&PAST[st.py]){panel.innerHTML=`<h2>クイズ</h2>${modes}${pys}<p class="hint">過去問を年度ごとにカードでくり返します。問題を見て答えを思い出し、「答えを見る」で確かめて ○／× をつけます。</p>${pPanel()}`;return;}
+  const xo=st.qm==='exam'?`${pys}<div class="xo"><button class="btn" data-a="xt">制限時間：${st.xt?st.xt+'秒':'なし'}</button><span class="hint">本番と同じく★を見て、名称などを書いて答えます</span></div>`:'';
   if(QS&&QS.done&&st.qm==='exam'){panel.innerHTML=xResult(modes+xo,chips);if(!QS._top){QS._top=1;panel.scrollTop=0;}return;}
   if(QS&&QS.done){const pc=Math.round(QS.score/QS.total*100);
     const msg=pc===100?'全問正解！':pc>=80?'よくできました':pc>=50?'あと少し':'くり返して覚えましょう';
@@ -570,6 +584,8 @@ function quizPanel(grpChips){
   panel.innerHTML=`<h2>クイズ</h2>${modes}${xo}${chips}${body}`;
   if(Q.mode==='exam'&&!Q.shown&&!Q._f){Q._f=1;if(matchMedia('(hover:hover)').matches){const i=panel.querySelector('.xin');if(i)i.focus({preventScroll:true});}}}
 addEventListener('keydown',e=>{if(st.view!=='quiz'||e.target.closest('input,select,textarea'))return;
+  if(Q&&Q.mode==='past'){const k=e.key===' '||e.key==='Enter'?(Q.shown?null:'pshow'):e.key==='ArrowRight'?'pnext':e.key==='ArrowLeft'?'pprev':Q.shown&&(e.key==='o'||e.key==='1')?'pok':Q.shown&&(e.key==='x'||e.key==='2')?'png':null;
+    if(k&&!(e.target.closest('button')&&(e.key===' '||e.key==='Enter'))){pAct(k);e.preventDefault();}return;}
   if(Q&&Q.mode==='exam'&&!Q.shown&&e.key==='Enter'&&!e.target.closest('button')){xCheck();e.preventDefault();return;}
   if(Q&&!Q.shown&&Q.choices&&/^[1-4]$/.test(e.key)){const i=+e.key-1;if(Q.choices[i]){answer(i);e.preventDefault();}}
   else if(Q&&Q.shown&&Q.mode!=='card'&&e.key==='Enter'&&!e.target.closest('button')){nextQ();applyGroup(false);render();e.preventDefault();}});
@@ -710,6 +726,297 @@ function xResult(modes,chips){const [a,b]=xScore();const pc=b?Math.round(a/b*100
 panel.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.xi;if(i!=null&&Q&&Q.subs)Q.subs[+i].v=e.target.value;});
 panel.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;const x=e.target.closest('.xin');if(!x||!Q||Q.mode!=='exam')return;e.preventDefault();
   if(Q.shown){nextQ();applyGroup(false);render();return;}const all=[...panel.querySelectorAll('.xin')];const i=all.indexOf(x);if(i<all.length-1)all[i+1].focus();else xCheck();});
+// ---------- 過去問フラッシュカード（年度別。問題文と解答は再現資料による）
+// カード：[問題番号, 3Dの参照（単元:語句[/種類][@骨]、なければ空）, [[問, 答], …], 補足]
+const NO3D='';
+const PAST={
+'2023':{n:'2023年度',c:[
+[1,'lower:耳状面',[['この部分の名称','耳状面'],['この部分が接する骨の名称（英）','sacrum']]],
+[2,'upper:基節骨/b',[['この骨の名称（日）','基節骨']]],
+[3,'lower:距骨/b',[['★の骨の名称（英）','talus'],['左右どちらの骨か','右']],'本番は靴下をはかせた足で、指先で骨をさわって答える形式'],
+[4,'',[['赤いガットが通る孔の名前','翼突管']]],
+[5,'lower:内転筋結節',[['この部分の名称','内転筋結節']]],
+[6,'skull:頸静脈孔',[['この穴の名称','頚静脈孔'],['ここを通る神経（3つ）','舌咽神経・迷走神経・副神経']]],
+[7,'skull:顎舌骨筋線',[['下顎骨の内面のこの線は何か','顎舌骨筋線']]],
+[8,'upper:中手骨/b',[['この骨の名称（日）','中手骨']]],
+[9,'upper:橈骨/b',[['この骨の名称（英）','radius'],['左右どちらか','右']]],
+[10,'lower:恥骨結節',[['この部分の名称','恥骨結節']]],
+[11,'skull:蝶形骨/b',[['眼窩の★の骨の名称（英）','sphenoid'],['それはこの骨の何という部分か','大翼']]],
+[12,'skull:側頭骨/b',[['この骨の名称（英）','temporal bone']]],
+[13,'lower:寛骨臼',[['この部分の名称','寛骨臼']]],
+[14,'upper:烏口突起',[['この部分の名称','烏口突起']]],
+[15,'skull:下顎骨/b',[['この骨の名称（英）','mandible']]],
+[16,'skull:頰骨/b',[['この骨の名称（英）','zygomatic bone']]],
+[17,'',[['この穴の名称','椎間孔']]],
+[18,'',[['この骨（腰椎）の個数','5個'],['前弯か後弯か','前弯']]],
+[19,'lower:脛骨/b',[['この骨の名称','tibia（脛骨）'],['左右','右']]],
+[20,'lower:大腿骨/b',[['この骨の名称','femur（大腿骨）'],['左右','右']]],
+[21,'skull:蝶形骨/b',[['この骨の名称（英）','sphenoid']]],
+[22,'',[['この穴（仙骨）の名称','仙骨管']]],
+[23,'upper:外側上顆',[['この部分の名称','外側上顆']]],
+[24,'upper:関節上結節',[['この部分の名称','関節上結節'],['ここを起始とする筋','上腕二頭筋（長頭）']]],
+[25,'lower:坐骨結節',[['この部分の名称','坐骨結節']]],
+[26,'skull:大後頭孔',[['この穴の名称','大後頭孔']]],
+[27,'skull:上顎骨/b',[['この骨の名称','maxilla（上顎骨）']]],
+[28,'upper:上腕骨滑車',[['この部分の名称','上腕骨滑車'],['ここにつく骨の名称（英）','ulna']]],
+[29,'upper:肘頭',[['この部分の名称','肘頭'],['ここにつく筋の名称','上腕三頭筋']]],
+[30,'upper:小結節',[['この部分の名称','小結節']]],
+[31,'lower:坐骨棘',[['この部分の名称','坐骨棘']]],
+[32,'lower:腓骨/b',[['この骨の名称（英）','fibula'],['下側はどちらか','外果のある側（図ではb）']]],
+[33,'skull:下顎管',[['赤いガットが通る管の名称','下顎管'],['ここを通る神経','下歯槽神経']]],
+[34,'skull:視神経管',[['この穴の名称','視神経管'],['ここを通るもの（2つ）','視神経・眼動脈']]],
+[35,'',[['この部分（胸椎）の名称','横突肋骨窩']]],
+[36,'skull:篩骨/b',[['この骨の名称（英）','ethmoid']]],
+[37,'skull:ブレグマ',[['この部分（乳児）の名称','大泉門']]],
+[38,'upper:肩峰端',[['この骨の名称（英）','clavicle'],['★の部分につく骨の名称（英）','scapula']]],
+[39,'skull:棘孔',[['この穴の名称','棘孔'],['ここを通るもの','中硬膜動脈']]],
+[40,'skull:口蓋骨/b',[['この骨の名称（英）','palatine bone']]],
+[41,'lower:膝蓋骨/b',[['この骨の名称（英）','patella']]],
+[42,'skull:鋤骨/b',[['この骨の名称（英）','vomer']]],
+[43,'skull:上眼窩裂',[['この穴の名称','上眼窩裂'],['ここを通るもの（4つ）','眼神経・動眼神経・滑車神経・外転神経']]],
+[44,'skull:蝶形骨翼状突起',[['この部分の名称','舟状窩'],['ここにつく筋','口蓋帆張筋']],'舟状窩は翼状突起の内側板の付け根にあるくぼみ'],
+[45,'skull:茎乳突孔',[['この穴の名称','茎乳突孔'],['ここから出る神経','顔面神経']]],
+[46,'lower:閉鎖孔',[['この穴の名称','閉鎖孔']]],
+[47,'skull:正円孔',[['この穴の名称','正円孔'],['ここから出る神経','上顎神経']]],
+[48,'upper:上腕骨/b',[['この骨の名称','humerus（上腕骨）'],['左右','右']]],
+[49,'',[['★の部分（蝶形骨体・後頭骨底部の下面）の天井につくもの','咽頭']]],
+[50,'',[['この穴の名称','横突孔'],['ここを通るもの','椎骨動脈・椎骨静脈']]],
+[51,'',[['この骨の名称（英）','atlas']]],
+[52,'',[['この部分の名称','翼口蓋窩'],['ここを通る三叉神経の枝','上顎神経']]],
+[53,'lower:小転子',[['この部分の名称','小転子']]],
+[54,'lower:岬角',[['この骨の名称','sacrum（仙骨）'],['★の部分の名称','岬角']]],
+[55,'',[['この骨の名称','sternum（胸骨）'],['★の部分の名称','剣状突起']]],
+[56,'lower:上前腸骨棘',[['★の部分の名称','上前腸骨棘']]],
+[57,'upper:鈎状突起',[['★の部分の名称','鈎状突起']]],
+[58,'',[['（実技）橈骨と尺骨で回内・回外運動をさせよ','切痕（尺骨の橈骨切痕・橈骨の尺骨切痕）を合わせて回内・回外'],],'採点：切痕を合わせてできれば2点、合わせ方があいまいなら1点、できなければ0点'],
+]},
+'2020':{n:'2020年度',c:[
+[1,'lower:腓骨/b',[['この骨の名称','fibula'],['上はどちらか','腓骨頭のある側']]],
+[2,'',[['この部分の名称','鈎状突起（鉤突起）']]],
+[3,'skull:下顎孔',[['この穴を何というか','下顎孔'],['ここを通る神経','下歯槽神経']]],
+[5,'skull:頰骨/b',[['この骨の名前','zygomatic bone']]],
+[6,'',[['この穴を何というか','横突孔'],['ここを何が通るか','椎骨動脈・椎骨静脈']],'再現資料の解答は「頸動脈」となっているが、横突孔を通るのは椎骨動脈・椎骨静脈'],
+[7,'',[['この部分を何というか','椎孔']]],
+[8,'skull:蝶形骨/b',[['この骨の名前','sphenoid']]],
+[9,'upper:肩峰端',[['この骨の名前','clavicle'],['この部分と関節を作る骨の名前','scapula']]],
+[11,'lower:上前腸骨棘',[['この部分の名前','上前腸骨棘']]],
+[12,'',[['この部分（軸椎）の名前','歯突起']]],
+[13,'',[['ここは何の天井か','咽頭']]],
+[16,'skull:蝶形骨翼状突起',[['この部分の名称','翼突鈎'],['この部分で方向を変える筋','口蓋帆張筋']]],
+[17,'skull:蝶形骨/b',[['この骨の名前','sphenoid'],['（「眼窩部」以外で）ここが属するこの骨の部分の名称','大翼']]],
+[18,'upper:烏口突起',[['この部分の名称','烏口突起']]],
+[20,'skull:篩骨/b',[['この骨の名前','ethmoid']]],
+[21,'lower:膝蓋骨/b',[['この骨の名前','patella']]],
+[22,'skull:鋤骨/b',[['この骨の名前','vomer'],['何の一部を作るか','鼻中隔']]],
+[23,'skull:視神経管',[['この穴の名前','視神経管'],['そこを通る2つのもの','視神経・眼動脈']]],
+[24,'skull:頸静脈孔',[['この穴の名前','頚静脈孔'],['ここを通る3つの神経','舌咽神経・迷走神経・副神経']]],
+[25,'upper:中手骨/b',[['この骨の名前（日本語でよい）','中手骨']]],
+[26,'',[['この椎骨（胸椎）はいくつあるか','12個'],['前後どちらに弯曲しているか','後ろ（後弯）']]],
+[27,'upper:橈骨/b',[['この骨の名前','radius'],['左右どちらの骨か','右']]],
+[28,'lower:大坐骨切痕',[['この部分の名前','大坐骨切痕']]],
+[29,'upper:上腕骨/b',[['この骨の名前','humerus'],['左右どちらの骨か','右']]],
+[30,'',[['この部分（肋骨）の名称','肋骨結節']]],
+[31,'',[['この部分（胸椎）の名称','横突肋骨窩']]],
+[32,'lower:踵骨/b',[['この骨の名前','calcaneus'],['左右どちらの骨か','右']]],
+[33,'',[['この部分（胸骨）の名称','剣状突起']]],
+[34,'upper:肘頭',[['この部分の名前','肘頭'],['ここに付着する筋','上腕三頭筋']]],
+[35,'skull:S状洞溝',[['ここを通るもの','S状静脈洞']]],
+[36,'skull:下鼻甲介/b',[['この骨の名前','inferior nasal concha']]],
+[37,'',[['この骨の名前','atlas'],['この部分の名称','歯突起窩']]],
+[39,'skull:ブレグマ',[['ここは幼児では何と呼ばれる部分か','大泉門']]],
+[40,'skull:茎乳突孔',[['この穴の名前','茎乳突孔'],['ここから出る神経','顔面神経']]],
+[41,'lower:外側上顆',[['この骨の名前','femur'],['この部分の名前','外側上顆']]],
+[42,'upper:上腕骨滑車',[['この部分の名称','上腕骨滑車'],['ここと関節を作る骨の名前','ulna']]],
+[43,'upper:関節上結節',[['この部分の名前','関節上結節'],['ここを起始とする筋を一つ','上腕二頭筋（長頭）']]],
+[45,'',[['この部分の名前','椎間孔']]],
+[46,'lower:坐骨棘',[['この部分の名称','坐骨棘']]],
+[48,'skull:正円孔',[['この穴の名前','正円孔'],['ここを通るもの','上顎神経']]],
+[50,'lower:岬角',[['この骨の名前','sacrum'],['この部分の名前','岬角']]],
+[51,'skull:下顎骨/b',[['この骨の名前','mandible']]],
+[52,'lower:寛骨臼',[['この部分全体の名前','寛骨臼']]],
+[53,'lower:内転筋結節',[['この部分の名前','内転筋結節']]],
+[54,'lower:閉鎖孔',[['この部分の名称','閉鎖孔']]],
+[55,'lower:大転子',[['この部分の名前','大転子']]],
+[57,'',[['（実技）胸椎2つと肋骨1つを正しく組み合わせよ','胸椎の上下・肋骨の上下左右・肋骨頭と胸骨端を見分けて組む']],'肋骨頭は上下の椎体の肋骨窩に、肋骨結節は下の胸椎の横突肋骨窩に関節する'],
+]},
+'2016':{n:'2016年度',c:[
+[1,'skull:S状洞溝',[['★の場所の名前','S状洞溝'],['★はどこにつながるか','頚静脈孔']]],
+[2,'lower:坐骨棘',[['矢印の部位の名前','坐骨棘']]],
+[3,'upper:棘下窩',[['この骨の名前（英）','scapula'],['矢印の部位に結合する筋','棘下筋'],['★の部位と接する骨（英）','humerus'],['その骨で棘下筋が結合する部位','大結節']]],
+[4,'skull:頭頂骨/b',[['★の骨の名前（英）','parietal bone'],['矢印の線に結合する筋','側頭筋']]],
+[5,'',[['矢印の部位（第1肋骨）の名前','斜角筋結節'],['★の場所を通るもの','鎖骨下動脈']]],
+[6,'skull:卵円孔',[['矢印の孔の名前','卵円孔'],['ここを通るもの','下顎神経']]],
+[7,'upper:鎖骨/b',[['この骨の名前（英）','clavicle']]],
+[8,'lower:外果',[['この骨の名前（英）','fibula'],['矢印の部位の名前','外果']]],
+[9,'upper:尺骨粗面',[['この骨の名前（英）','ulna'],['矢印の部位の名前','尺骨粗面'],['右か左か','右']]],
+[10,'skull:蝶形骨/b',[['この骨の名前（英）','sphenoid'],['矢印の部位の名前','前床突起']]],
+[11,'lower:距骨/b',[['この骨の名前（英）','talus'],['矢印の部位の名前','距骨滑車']]],
+[12,'skull:ラムダ縫合',[['矢印の部位の名前','ラムダ縫合']]],
+[13,'skull:篩板',[['この骨の名前（英）','ethmoid'],['★の部位の名前','篩板'],['ここを通るもの','嗅神経']]],
+[14,'lower:耳状面',[['矢印の部位の名前','耳状面'],['ここと接する骨（英）','sacrum']]],
+[15,'',[['矢印の部位の名前','外側顆']]],
+[16,'',[['この骨の名前（英）','atlas'],['矢印の部位の名前','前結節']]],
+[17,'upper:関節下結節',[['矢印の部位の名前','関節下結節'],['ここと結合する筋','上腕三頭筋（長頭）'],['この筋を支配する神経','橈骨神経']]],
+[18,'upper:橈骨/b',[['この骨の名前（英）','radius'],['右か左か','右']]],
+[19,'skull:外後頭隆起',[['矢印の部位の名前','外後頭隆起']]],
+[20,'lower:上前腸骨棘',[['矢印の部位の名前','上前腸骨棘']]],
+[21,'upper:尺骨切痕',[['矢印の部位の名前','尺骨切痕']]],
+[22,'skull:後頭顆',[['★の骨の名前（英）','occipital bone'],['矢印の部位の名前','後頭顆']]],
+[23,'skull:上眼窩裂',[['矢印の孔の名前','上眼窩裂'],['ここを通るもの（4つ）','眼神経・動眼神経・滑車神経・外転神経']]],
+[24,'',[['赤丸で示した空洞の名前','翼口蓋窩'],['ここに入ってくる神経','上顎神経']]],
+[25,'upper:回外筋稜',[['矢印の部位の名前','回外筋稜']]],
+[26,'upper:基節骨/b',[['★の骨の名前','基節骨']]],
+[27,'upper:上腕骨小頭',[['この骨の名前（英）','humerus'],['矢印の部位の名前','上腕骨小頭'],['ここと接する骨（英）','radius']]],
+[28,'',[['矢印の空洞（仙骨）の名前','仙骨管']]],
+[29,'lower:膝蓋骨/b',[['この骨の名前（英）','patella'],['★は上か下か','下（遠位側）']]],
+[30,'',[['この骨の名前（英）','axis']]],
+[31,'lower:殿筋粗面',[['この骨の名前（英）','femur'],['この部分の名称','殿筋粗面'],['左か右か','右']]],
+[32,'',[['この部分の名称','茎状突起']]],
+[33,'',[['この部分（★）の名称','横突肋骨窩']]],
+[34,'',[['この部分（★）の名称','椎間孔']]],
+[35,'skull:正円孔',[['この穴（★）の名称','正円孔'],['ここを通る神経','上顎神経']]],
+[36,'skull:咬筋粗面',[['この部分（★）の名称','咬筋粗面'],['ここにつく筋を支配する神経','三叉神経（下顎神経）']]],
+[37,'skull:下顎枝',[['この骨の名前（英）','mandible'],['この部分の名称','下顎枝'],['この部分の下縁は何という部分と連続しているか','下顎体']]],
+[38,'',[['この部分（乳児）の名称','小泉門']]],
+[39,'skull:蝶形骨翼状突起',[['この部分の名称','舟状窩'],['ここから起こる筋','口蓋帆張筋']]],
+[40,'upper:結節間溝',[['この溝（★）の名称','結節間溝'],['ここに付着するもの','上腕二頭筋（長頭）の腱']]],
+[41,'skull:下顎窩',[['この部分（★）の名称','下顎窩']]],
+[42,'upper:肩峰端',[['この骨の名前（英）','clavicle'],['この部分（★）と関節を作る骨（英）','scapula'],['その骨の何という部分と接するか','肩峰']]],
+[43,'upper:鈎突窩',[['この骨の名前（英）','humerus'],['これは右か左か','左'],['この部分の名称','鈎突窩']]],
+[44,'lower:踵骨/b',[['この骨の名前（英）','calcaneus'],['この部分の名称','載距突起']]],
+[45,'skull:頚動脈管外口',[['この穴（★）の名前','頚動脈管']]],
+[46,'lower:脛骨粗面',[['この部分の名称','脛骨粗面'],['ここに付着する靱帯','膝蓋靱帯'],['この骨は右か左か','左']]],
+[47,'skull:舌下神経管',[['この穴（★）の名前','舌下神経管']]],
+[48,'',[['この部分（★）の名称','大腿骨頚']]],
+[49,'',[['この穴の名前','翼突管']]],
+[50,'',[['この骨の名前（英）','sternum'],['この部分（★）の名称','胸骨柄']]],
+[51,'skull:前頭骨/b',[['この骨（★）の名前（英）','frontal bone']]],
+[52,'skull:横洞溝',[['この溝の名前','横洞溝']]],
+[53,'lower:恥骨筋線',[['この部分の名前','恥骨筋線']]],
+[54,'skull:茎乳突孔',[['この穴（★）の名称','茎乳突孔'],['ここを通るもの','顔面神経']]],
+[55,'',[['この部分（椎骨）の名称','上関節突起']]],
+[56,'lower:仙腸関節/j',[['この部分の名称','仙腸関節']]],
+[57,'lower:岬角',[['この骨の名前（英）','sacrum'],['この部分（★）の名前','岬角'],['この骨はいくつの骨が癒合してできたものか','5個']]],
+[58,'',[['この部分（肋骨）の名称','肋骨溝'],['この骨は右か左か','左']]],
+[59,'lower:恥骨櫛',[['この部分（★）の名前','恥骨櫛']]],
+[60,'',[['（実技）橈骨と尺骨で橈尺関節を作り、回内・回外を再現せよ','切痕を合わせて橈骨を尺骨のまわりに回す']],'実技は筆記1題の4倍の配点'],
+]},
+'2015':{n:'2015年度',c:[
+[1,'lower:殿筋粗面',[['この部分の名称','殿筋粗面'],['ここにつく筋','大殿筋']]],
+[2,'lower:坐骨枝',[['この部分の名称','坐骨恥骨枝']]],
+[3,'',[['この部分（第1肋骨）の名称','斜角筋結節']]],
+[5,'skull:蝶形骨/b',[['眼窩の★の骨の名称（英）','sphenoid'],['この骨の何という部分か','大翼']]],
+[6,'',[['この部分（環椎）の名称','椎骨動脈溝']]],
+[7,'lower:距骨/b',[['靴下をはいた足で、上に乗っている骨の名称（英）','talus'],['右か左か','{LR}']]],
+[8,'upper:鈎状突起',[['この部分の名称','鈎状突起']]],
+[9,'upper:尺骨切痕',[['この部分の名称','尺骨切痕']]],
+[10,'skull:関節突起',[['この部分の名称','関節突起'],['ここにつく筋','外側翼突筋']]],
+[11,'lower:上前腸骨棘',[['この部分の名称','上前腸骨棘']]],
+[12,'lower:膝蓋骨/b',[['膝蓋骨につく靱帯の名前','膝蓋靱帯'],['その（大腿四頭筋の）支配神経','大腿神経']],'再現資料に解答の記載なし（一般的な解答）'],
+[13,'upper:橈骨/b',[['この骨の名称','橈骨（radius）'],['左右どちらか','{LR}']]],
+[14,'',[['この部分（肋骨）の名称','肋骨結節'],['ここと関節する胸椎の部分','横突肋骨窩']]],
+[15,'skull:下顎孔',[['この穴の名称','下顎孔'],['ここを通る神経','下歯槽神経']]],
+[16,'lower:腸骨窩',[['この部分の名称','腸骨窩'],['ここから起こる筋','腸骨筋']]],
+[17,'skull:蝶形骨翼状突起',[['この部分の名称','舟状窩'],['ここから起こる筋','口蓋帆張筋']]],
+[18,'upper:肩峰端',[['この骨の名称（英）','clavicle'],['ここと関節を作る骨の名前（英）','scapula']]],
+[19,'lower:分界線',[['この線の名称','分界線'],['この線より下の部分を何というか','小骨盤（骨盤腔は×）']]],
+[20,'',[['この部分の名称','椎間孔']]],
+[21,'',[['この椎骨（腰椎）の個数','5個'],['前弯か後弯か','前弯']]],
+[22,'upper:上腕骨滑車',[['この部分の名称','上腕骨滑車'],['ここと関節する骨（英）','ulna']]],
+[23,'lower:大腿骨/b',[['この骨の名称（英）','femur'],['右か左か','左']]],
+[24,'skull:頭頂骨/b',[['この骨の名称（英）','parietal bone']]],
+[25,'upper:中手骨/b',[['この骨の名称','中手骨']]],
+[26,'skull:頸静脈孔',[['この穴の名称','頸静脈孔'],['ここを通る神経（3つ）','舌咽神経・迷走神経・副神経']]],
+[27,'',[['この部分の名称','外側上顆']]],
+[28,'skull:茎乳突孔',[['この穴の名称','茎乳突孔'],['ここを通る神経','顔面神経']]],
+[29,'',[['この突起（腰椎）の名称','肋骨突起（英語圏では横突起）']]],
+[30,'',[['ここ（頭蓋底の下面）には何の頭（上端）が来るか','咽頭']]],
+[31,'',[['この部分の名称','翼口蓋窩'],['三叉神経のうちここを通り枝分かれするもの','上顎神経']]],
+[32,'skull:視神経管',[['この穴の名称','視神経管'],['ここを通るもの（2つ）','視神経・眼動脈']]],
+[33,'lower:大坐骨切痕',[['この部分の名称','大坐骨切痕']]],
+[34,'skull:篩骨/b',[['この骨の名称（英）','ethmoid']]],
+[35,'',[['この穴の名称','横突孔'],['ここを通るもの','椎骨動脈・椎骨静脈']]],
+[36,'lower:ヒラメ筋線',[['この線の名称','ヒラメ筋線']]],
+[37,'',[['この部分（椎骨）の名称','椎体']]],
+[38,'',[['この骨の名称（英）','atlas']]],
+[39,'upper:肩甲切痕',[['この付近（肩甲切痕のそば）を起始とする筋','肩甲舌骨筋'],['その支配神経','頸神経ワナ']],'再現資料に解答の記載なし（一般的な解答）'],
+[41,'skull:咬筋粗面',[['ここにつく筋','咬筋'],['その支配神経','下顎神経（三叉神経）']]],
+[42,'skull:大錐体神経溝',[['この溝の名称','大錐体神経溝']]],
+[43,'',[['この穴の名称','翼突管（翼突管口）']]],
+[44,'upper:大結節',[['この部分の名称','大結節']]],
+[45,'skull:ブレグマ',[['この部分（乳児）の名称','大泉門']]],
+[47,'lower:岬角',[['この骨の名称','仙骨（sacrum）'],['この部分の名称','岬角']]],
+[48,'lower:坐骨棘',[['この部分の名称','坐骨棘']]],
+[49,'skull:頚動脈管外口',[['ここを通るもの','内頸動脈']]],
+[50,'lower:腓骨/b',[['この骨の名前','fibula（腓骨）'],['上下の判定','腓骨頭のある側が上・外果のある側が下']]],
+[51,'',[['この空洞の名称','前頭洞']]],
+[52,'skull:正円孔',[['この穴の名称','正円孔'],['ここを通るもの','上顎神経']]],
+[53,'',[['この空洞の名称','上顎洞']]],
+[54,'skull:ラムダ縫合',[['この縫合の名称','ラムダ縫合']]],
+[55,'',[['この骨盤の性別','男']],'男性：恥骨下角が狭い（約60°）・骨盤上口がハート形・骨盤腔が狭く深い'],
+[56,'upper:烏口突起',[['この部分の名称','烏口突起']]],
+[57,'',[['この部分（胸椎）の名称','上肋骨窩']]],
+[58,'lower:小転子',[['この部分の名称','小転子']]],
+[59,'',[['この部分（胸骨）の名称','胸骨角'],['ここに関節する肋骨','第2肋骨']]],
+[60,'lower:寛骨臼',[['この部分の名称','寛骨臼']]],
+[61,'',[['この部分（軸椎）の名称','歯突起']]],
+[62,'skull:上眼窩裂',[['この穴の名称','上眼窩裂'],['ここを通るもの（4つ）','眼神経・動眼神経・滑車神経・外転神経']]],
+[63,'upper:肘頭',[['この骨の名称（英）','ulna'],['この部分の名称','肘頭']]],
+]},
+'cau':{n:'要注意問題',c:[
+[1,'skull:蝶形骨翼状突起',[['★の、前下方に向かう構造全体の名前','翼状突起']],'2013年度に下顎骨のない矢状断で出題'],
+[2,'skull:大錐体神経溝',[['★の溝の名前','大錐体神経溝'],['ここを通る神経の最終的な役割','涙腺から涙を分泌させる']],'2014年度再試で初めて出題'],
+[3,'skull:小錐体神経溝',[['★の溝の名前','小錐体神経溝'],['ここを通る神経の最終的な役割','耳下腺から唾液を分泌させる']],'大錐体神経が出たので出題の可能性あり'],
+]}};
+const PY=[['r','ランダム'],['2023','2023'],['2020','2020'],['2016','2016'],['2015','2015'],['cau','要注意']];
+let pTok=0;
+function pRef(s){if(!s)return null;const m=s.match(/^(\w+):([^/@]+)(?:\/(\w))?(?:@(\w+))?$/);return m?{u:m[1],n:m[2],k:m[3],b:m[4]}:null;}
+const pDeck=()=>PAST[st.py];
+const pProg=()=>LS.get('pp:'+st.py,{});
+async function pGo(i){const D=pDeck();if(!D)return;const N=D.c.length;i=((i%N)+N)%N;st.pi=i;LS.set('pi:'+st.py,i);
+  const c=D.c[i],r=pRef(c[1]),tok=++pTok;
+  if(r&&r.u!==st.unit){st.unit=r.u;LS.set('unit',st.unit);st.clip=false;Q=null;render();await loadUnit(r.u);if(tok!==pTok)return;}
+  if(tok!==pTok)return;
+  st.grp=-1;tapG.clear();QS=null;
+  const t=r&&terms().find(x=>x.t===r.n&&(!r.k||x.k===r.k)&&(!r.b||x.b===r.b));
+  let X=null;if(t&&t.k!=='j')for(let k=0;k<6&&!X;k++)X=makeX(t);
+  const sub=c[2].map(s=>s[1]),lr=sub.find(a=>/^(右|左|\{LR\})$/.test(a));
+  const q={mode:'past',c,i,t:t||null,X:!!X,shown:false,hide:[],lr:null};
+  if(X){Object.assign(q,X,{mode:'past'});
+    const lrOK=!!X.iso&&X.iso.some(b=>LRB.includes(b)),want=lrOK&&(lr==='{LR}'?Math.random()<.5:lr==='左');
+    if(t.k==='p'&&want){q.star=q.star.clone();q.star.x*=-1;q.dir=q.dir.clone();q.dir.x*=-1;}
+    q.mirror=!!want;}
+  q.lr=q.mirror?'左':'右';
+  Q=q;applyGroup(false);
+  if(X)xView(Q);else if(t)frame(t.ids||[t.b]);else frame(Object.keys(bones));
+  render();}
+function pAns(a){return a==='{LR}'?(Q&&Q.lr||'右'):a;}
+let RD=null;
+function rubyAns(s){if(!RD){RD={};for(const u in TERMS)for(const t of TERMS[u].terms)if(t.r&&!RD[t.t])RD[t.t]=t.r;for(const n in BN)if(!RD[n])RD[n]=BN[n][0];}
+  return s.split(/([・、／\s（）()]+)/).map(w=>RD[w]?furi(w,RD[w]):esc(w)).join('');}
+function pPanel(){const D=pDeck(),pp=pProg(),N=D.c.length;
+  const nOk=D.c.filter(c=>pp[c[0]]===2).length,nNg=D.c.filter(c=>pp[c[0]]===1).length;
+  const grid=`<details class="pg2"${st.pgOpen?' open':''}><summary>問題一覧（○ ${nOk}　× ${nNg}　未 ${N-nOk-nNg}）</summary><div class="pgr">${D.c.map((c,i)=>`<button data-pi="${i}" class="${pp[c[0]]===2?'ok':pp[c[0]]===1?'ng':''}${i===st.pi?' cur':''}" aria-label="第${c[0]}問">${c[0]}</button>`).join('')}</div></details>`;
+  const head=`<div class="qp"><span>${esc(D.n)}　${(st.pi||0)+1} / ${N} 枚目</span><span>○ ${nOk}　× ${nNg}</span></div><div class="bar"><i style="width:${nOk/N*100}%"></i></div>`;
+  if(!Q||Q.mode!=='past')return head+'<p class="hint">読み込んでいます…</p>'+grid;
+  const c=Q.c,one=c[2].length===1,mk=pp[c[0]];
+  const li=c[2].map(([q,a],k)=>`<li><div class="pq">${one?'':`（${k+1}）`}${esc(q)}</div><div class="pa${Q.shown?'':' hid'}">${Q.shown?rubyAns(pAns(a)):'？'}</div></li>`).join('');
+  const nt=Q.t?(Q.X?'3Dの★の部分を見て答えます（回して確かめられます）':'3Dで色のついた骨を見て答えます'):'<span class="no3">この問題の骨・部位（椎骨・肋骨・胸骨・空洞など）は3Dモデルにないので、問題文だけで答えます</span>';
+  return `${head}<div class="pcard${Q.shown?' open':''}" data-a="pshow"><div class="xh"><span class="xn">${c[0]}.</span><span class="xq">${one?esc(c[2][0][0])+(/[かよ？]$/.test(c[2][0][0])?'。':'を答えよ。'):'以下の問に答えよ。'}</span>${mk?`<span class="pmk ${mk===2?'ok':'ng'}">${mk===2?'○':'×'}</span>`:''}</div>
+   <ol class="pl${one?' one':''}">${li}</ol>${Q.shown&&c[3]?`<p class="pnote">※ ${esc(c[3])}</p>`:''}</div>
+   <p class="hint">${nt}</p>
+   <div class="row">${Q.shown?`<button class="btn big" data-a="png">× まだ</button><button class="btn big red" data-a="pok">○ 覚えた</button>`:`<button class="btn big red" data-a="pshow">答えを見る <span class="kb">Space</span></button>`}</div>
+   <div class="row pnav"><button class="btn" data-a="pprev">← 前</button><button class="btn" data-a="pnext">次 →</button><button class="btn${st.pf?' on':''}" data-a="pf">${st.pf?'×と未だけ：オン':'×と未だけ'}</button><button class="btn" data-a="pclr">記録を消す</button></div>
+   ${grid}`;}
+function pStep(d){const D=pDeck(),pp=pProg(),N=D.c.length;let i=st.pi||0;
+  for(let k=0;k<N;k++){i=((i+d)%N+N)%N;if(!st.pf||pp[D.c[i][0]]!==2)break;}pGo(i);}
+function pAct(k){if(!Q||Q.mode!=='past')return false;
+  if(k==='pshow'){if(!Q.shown){Q.shown=true;buildPins();render();}return true;}
+  if(k==='pok'||k==='png'){const pp=pProg();pp[Q.c[0]]=k==='pok'?2:1;LS.set('pp:'+st.py,pp);pStep(1);return true;}
+  if(k==='pprev'){pStep(-1);return true;}if(k==='pnext'){pStep(1);return true;}
+  if(k==='pf'){st.pf=!st.pf;LS.set('pf',st.pf);render();return true;}
+  if(k==='pclr'){if(confirm(pDeck().n+'の○×の記録を消しますか？')){LS.set('pp:'+st.py,{});render();}return true;}
+  return false;}
 // ---------- muscles
 function toStage(){const r=stage.getBoundingClientRect();if(r.top<-40||r.bottom>innerHeight+40)stage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
 function selMus(M){if(mus===M){mus=null;open={};buildPins();render();return;}
