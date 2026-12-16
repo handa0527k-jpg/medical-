@@ -97,6 +97,7 @@ body.fsl{overflow:hidden}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;max-height:min(74vh,760px);overflow:auto}
 @media(max-width:880px){.panel{max-height:none}}
 .panel h2{margin:0;font-size:20px;line-height:1.2}
+.cn{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:.78em;line-height:1.6;background:light-dark(#efebe4,#2f2b25);color:var(--mute);font-weight:800;vertical-align:1px}.chips button.on .cn{background:light-dark(#fde3e4,#4a1f22);color:var(--red)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:inherit;font-size:14px;font-weight:700;min-height:40px;border-radius:999px;padding:4px 12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -422,6 +423,8 @@ function loop(now){requestAnimationFrame(loop);
 requestAnimationFrame(loop);
 // ---------- panels
 const tools=$('#tools'),panel=$('#panel');
+function gTerms(i,u){u=u||st.unit;const T=TERMS[u].terms;if(i<0)return T;const ids=new Set(UNITS[u].groups[i][1].split(' '));return T.filter(t=>t.k==='p'?ids.has(t.b):(t.ids||[]).some(x=>ids.has(x)));}
+function cnt(T){const d=T.filter(t=>prog[t.t+'@'+(t.b||'')]===2).length;return `<span class="cn" title="覚えた数／覚える数">${d?d+'/':''}${T.length}</span>`;}
 function render(){placePanel();document.body.dataset.view=st.view;
   document.querySelectorAll('nav [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===st.view));
   $('#sub').textContent=UNITS[st.unit].sub+'　'+UNITS[st.unit].name;$('#unit').value=st.unit;$('#furi').textContent='ふりがな：'+(st.furi?'あり':'なし');
@@ -430,7 +433,8 @@ function render(){placePanel();document.body.dataset.view=st.view;
    +(st.unit==='skull'?`<button class="btn${st.clip?' on':''}" id="tClip">${st.clip?'頭蓋冠をもどす':'頭蓋冠をはずす（内頭蓋底）'}</button>`:'')
    +(st.view==='look'||st.view==='mus'?`<button class="btn${st.disp!=='all'?' on':''}" id="tDisp" title="ラベル・矢印・色の表示を切りかえ">${DISP[st.view==='mus'&&st.disp==='one'?'all':st.disp]}</button>`:'')
    +(st.view==='look'?`<button class="btn${st.move?' on':''}" id="tMove">${st.move?'ピン移動を終える':'ピンを動かす'}</button>`:'');
-  const grpChips=`<div class="chips" role="group" aria-label="表示する骨"><button data-g="-1" class="${st.grp<0?'on':''}">全体</button>${G.map(([n],i)=>`<button data-g="${i}" class="${st.grp===i?'on':''}">${esc(n)}</button>`).join('')}</div>`;
+  const grpChips=`<div class="chips" role="group" aria-label="表示する骨（数字は覚える語句の数）"><button data-g="-1" class="${st.grp<0?'on':''}">全体${cnt(gTerms(-1))}</button>${G.map(([n],i)=>`<button data-g="${i}" class="${st.grp===i?'on':''}">${esc(n)}${cnt(gTerms(i))}</button>`).join('')}</div>`;
+  if(TERMS)for(const o of $('#unit').options){const u=o.value;const P=LS.get('prog:'+u,{}),T=TERMS[u].terms;const d=u===st.unit?T.filter(t=>prog[t.t+'@'+(t.b||'')]===2).length:T.filter(t=>P[t.t+'@'+(t.b||'')]===2).length;o.textContent=matchMedia('(max-width:520px)').matches?UNITS[u].name:`${UNITS[u].name}（${d?d+'/':''}${T.length}語）`;}
   if(st.view==='look'){const T=pinList(true);
     const nDone=T.filter(t=>prog[t.t+'@'+t.b]===2).length;
     panel.innerHTML=`<h2>3Dで覚える</h2>${grpChips}<ul class="how"><li><b>回す</b>ドラッグ</li><li><b>拡大</b>ピンチ・ホイール</li><li><b>移動</b>2本指・右ドラッグ</li><li><b>答え</b>赤いラベルやピンをタップ（範囲が赤く色づく）</li><li><b>集中</b>左上の「表示」でラベルや矢印を消す</li></ul>
@@ -1086,15 +1090,16 @@ function musPanel(){const M=TERMS[st.unit].mus;const G={};M.forEach((m,i)=>{(G[m
       <button class="btn" data-mo="1">${P.every(t=>open[t.id])&&open.act?'ぜんぶ隠す':'ぜんぶめくる'}</button></div>`;};
   const qn=mus&&st.mq&&!open.name;
   panel.innerHTML=`<h2>筋の起始・停止</h2><div class="mq"><button class="btn red" data-mr="1">ランダムに出題</button>${st.mq?'<button class="btn" data-mr="0">出題をやめる</button>':''}</div>${st.mq?'<p class="hint" style="color:var(--ink);font-weight:700">色のついた範囲に付く筋は？ 筋の名前をタップすると答えが出ます。</p>':''}<p class="hint">筋を選ぶと、骨に付く範囲を<b style="color:#1d6fe0">起始＝青</b>、<b style="color:var(--red)">停止＝赤</b>で塗ります。名前は赤シートで隠れているので、3Dのラベルか下の文字をタップしてめくります。</p>
-  ${qn?card(mus,M.indexOf(mus)):''}${Object.entries(G).map(([g,a])=>`<h3 class="mg">${esc(g)}</h3><div class="mlist">${a.map(([m,i])=>qn&&m===mus?'':card(m,i)).join('')}</div>`).join('')}`;
+  ${qn?card(mus,M.indexOf(mus)):''}${Object.entries(G).map(([g,a])=>`<h3 class="mg">${esc(g)}<span class="cn">${a.length}</span></h3><div class="mlist">${a.map(([m,i])=>qn&&m===mus?'':card(m,i)).join('')}</div>`).join('')}`;
   const on=panel.querySelector('.mus.on');if(on&&!panel._kept){on.scrollIntoView({block:'nearest'});}}
 // ---------- list
 function listPanel(){const qq=(st.lq||'').trim();const norm=x=>x.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
   const T=terms().filter(t=>!qq||t.t.includes(qq)||norm(t.r||'').includes(norm(qq)));const groups={};T.forEach(t=>{(groups[t.sec||'その他']??=[]).push(t);});
   const had=document.activeElement&&document.activeElement.id==='lq';
   panel.innerHTML=`<h2>語句一覧</h2><p class="hint">実習の手引きの太字のうち、3D上で示せる部位・骨・関節です。タップすると3Dでその場所へ移動します。</p>
+  <p class="stat">この単元で覚える語句：全 <b>${terms().length}</b> 語（部位 ${terms().filter(t=>t.k==='p').length}・骨 ${terms().filter(t=>t.k==='b').length}・関節 ${terms().filter(t=>t.k==='j').length}）</p>
   <input id="lq" class="search" type="search" placeholder="語句をさがす（漢字・ひらがな）" value="${esc(qq)}" aria-label="語句をさがす" autocomplete="off">
-  ${T.length?'':'<p class="hint">見つかりませんでした。</p>'}<div class="list">${Object.entries(groups).map(([s,a])=>`<h3>${esc(s)}</h3>${a.map(t=>`<button class="it${prog[t.t+'@'+(t.b||'')]===1?' weak':''}" data-go="${t.id}"><span class="tag">${t.k==='p'?'部位':t.k==='j'?'関節':'骨'}</span><span class="k${st.hide&&!open[t.id]&&!qq?' hid':''}">${furi(t.t,t.r)}</span></button>`).join('')}`).join('')}</div>`;
+  ${T.length?'':'<p class="hint">見つかりませんでした。</p>'}<div class="list">${Object.entries(groups).map(([s,a])=>`<h3>${esc(s)}${cnt(a)}</h3>${a.map(t=>`<button class="it${prog[t.t+'@'+(t.b||'')]===1?' weak':''}" data-go="${t.id}"><span class="tag">${t.k==='p'?'部位':t.k==='j'?'関節':'骨'}</span><span class="k${st.hide&&!open[t.id]&&!qq?' hid':''}">${furi(t.t,t.r)}</span></button>`).join('')}`).join('')}</div>`;
   const inp=$('#lq');inp.oninput=()=>{st.lq=inp.value;const pos=inp.selectionStart;listPanel();const i2=$('#lq');i2.focus();try{i2.setSelectionRange(pos,pos);}catch{}};if(had){inp.focus();}}
 loadUnit(st.unit).then(()=>render()).catch(e=>{$('#load').textContent='読み込みに失敗しました：'+e.message;});
 }
